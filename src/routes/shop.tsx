@@ -23,6 +23,8 @@ export const Route = createFileRoute("/shop")({
         content:
           "Authentic Kashmiri carpets, Pashmina, caps, saffron and handicrafts to remember your journey.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Shop,

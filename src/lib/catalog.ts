@@ -125,7 +125,6 @@ export type SectionStyles = {
   gold_color: string;
   gradient_start: string;
   gradient_end: string;
-  hero_gradient_opacity: number;
 };
 
 export const defaultSectionStyles: SectionStyles = {

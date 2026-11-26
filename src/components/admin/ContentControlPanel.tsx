@@ -3,8 +3,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { defaultDestinations, defaultExperiences, defaultFaq, defaultPackages, type Contact, type Destination, type Experience, type Faq, type SectionStyles } from "@/lib/catalog";
-import { contentKeys, saveConfig, useContact, useDestinations, useExperiences, useFaq, usePackages, useSectionStyles } from "@/lib/site-content";
+import { defaultDestinations, defaultExperiences, defaultFaq, type Contact, type Destination, type Experience, type Faq, type SectionStyles } from "@/lib/catalog";
+import { contentKeys, defaultPackages, saveConfig, useContact, useDestinations, useExperiences, useFaq, usePackages, useSectionStyles } from "@/lib/site-content";
 
 const fonts = ["Nunito Sans", "Playfair Display", "Arial", "Georgia", "system-ui"];
 

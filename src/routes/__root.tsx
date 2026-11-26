@@ -91,8 +91,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@KashmirVale" },
       { name: "twitter:title", content: "Kashmir Vale  Tours & Travel" },
       { name: "twitter:description", content: "Plan your dream Kashmir trip with AI. Houseboats, Gulmarg skiing, Pahalgam valleys & curated luxury packages." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/07a6a4dc-ccdf-4875-8b63-ea2fd456f3f1" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/07a6a4dc-ccdf-4875-8b63-ea2fd456f3f1" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

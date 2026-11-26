@@ -1,7 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "";
+const BASE_URL = "https://kashmirvale.lovable.app";
+const DESTINATION_SLUGS = [
+  "dal-lake",
+  "gulmarg",
+  "pahalgam",
+  "mughal-gardens",
+  "sonamarg",
+  "betaab-valley",
+  "doodhpathri",
+  "tulip-garden",
+  "aharbal-falls",
+  "yusmarg",
+  "gurez-valley",
+  "verinag-spring",
+];
 
 interface SitemapEntry {
   path: string;
@@ -15,6 +29,12 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/shop", changefreq: "weekly", priority: "0.7" },
+          ...DESTINATION_SLUGS.map((slug) => ({
+            path: `/destinations/${slug}`,
+            changefreq: "monthly" as const,
+            priority: "0.8",
+          })),
         ];
 
         const urls = entries.map((e) =>

@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 <!-- Project architecture: Store visitor-editable catalogues, FAQs, contact settings, and section presentation settings as validated JSON values in `public.site_config`, with public readers and authenticated admin editors, so content stays manageable without replacing the existing page structure. -->
+
+<!-- Project architecture: Keep destination detail views in slug-based TanStack routes backed by the shared catalogue so cards, detail pages, and trip add-ons use one source of truth. -->

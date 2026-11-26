@@ -8,6 +8,9 @@ import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { Navbar } from "@/components/Navbar";
 import { Packages } from "@/components/Packages";
+import { Faq } from "@/components/Faq";
+import { QuickEnquiry } from "@/components/QuickEnquiry";
+import { Reviews } from "@/components/Reviews";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,6 +27,8 @@ export const Route = createFileRoute("/")({
         content:
           "Snow peaks, mirror lakes and tulip valleys — let AI craft your perfect Kashmir journey.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -38,6 +43,9 @@ function Index() {
       <Experiences />
       <AIPlanner />
       <Packages />
+      <Reviews />
+      <Faq />
+      <QuickEnquiry />
       <Footer />
       <Toaster position="top-center" richColors />
     </main>

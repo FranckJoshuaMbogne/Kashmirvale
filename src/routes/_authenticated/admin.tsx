@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { EntityManager } from "@/components/admin/EntityManager";
 import { Chat } from "@/components/Chat";
+import { ContentControlPanel } from "@/components/admin/ContentControlPanel";
+import { EnquiryReviewModeration } from "@/components/admin/EnquiryReviewModeration";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin Dashboard — KashmirVale" }, { name: "robots", content: "noindex" }] }),
@@ -139,6 +141,10 @@ function AdminDashboard() {
               { key: "active", label: "Active", type: "boolean" },
             ]}
           />
+
+          <ContentControlPanel />
+
+          <EnquiryReviewModeration />
 
           <section className="rounded-2xl border border-border bg-card p-6">
             <h2 className="mb-4 text-lg font-bold text-foreground">Users</h2>

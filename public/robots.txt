@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://kashmirvale.lovable.app/sitemap.xml

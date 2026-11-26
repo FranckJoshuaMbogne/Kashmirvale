@@ -1,6 +1,7 @@
-- [ ] Add shareable Kashmir destination detail pages.
-- [ ] Add traveller reviews, FAQs, and a quick trip enquiry with WhatsApp contact.
-- [ ] Give admins controls for destination and experience content, prices, and section styling.
-- [ ] Add enquiry and review moderation to the admin area.
+- [x] Add shareable Kashmir destination detail pages.
+- [x] Add traveller reviews, FAQs, and a quick trip enquiry with WhatsApp contact.
+- [x] Give admins controls for destination and experience content, prices, and section styling.
+- [x] Add enquiry and review moderation to the admin area.
+- [x] Review page metadata and include destination pages in the sitemap.
 - [ ] Verify the homepage, destination detail pages, enquiry, reviews, and admin-facing changes.
 - [ ] Commit the completed work.
