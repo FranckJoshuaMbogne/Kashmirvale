@@ -15,6 +15,7 @@ import { AuthProvider } from "../lib/auth";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { CartDrawer } from "../components/CartDrawer";
+import { AIAssistant } from "../components/AIAssistant";
 
 function NotFoundComponent() {
   return (
@@ -82,15 +83,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Kashmir Vale  Tours & Travel" },
-      { name: "description", content: "Plan your dream Kashmir trip with AI. Houseboats, Gulmarg skiing, Pahalgam valleys & curated luxury packages." },
+      {
+        name: "description",
+        content:
+          "Plan your dream Kashmir trip with AI. Houseboats, Gulmarg skiing, Pahalgam valleys & curated luxury packages.",
+      },
       { name: "author", content: "KashmirVale" },
       { property: "og:title", content: "Kashmir Vale  Tours & Travel" },
-      { property: "og:description", content: "Plan your dream Kashmir trip with AI. Houseboats, Gulmarg skiing, Pahalgam valleys & curated luxury packages." },
+      {
+        property: "og:description",
+        content:
+          "Plan your dream Kashmir trip with AI. Houseboats, Gulmarg skiing, Pahalgam valleys & curated luxury packages.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@KashmirVale" },
       { name: "twitter:title", content: "Kashmir Vale  Tours & Travel" },
-      { name: "twitter:description", content: "Plan your dream Kashmir trip with AI. Houseboats, Gulmarg skiing, Pahalgam valleys & curated luxury packages." },
+      {
+        name: "twitter:description",
+        content:
+          "Plan your dream Kashmir trip with AI. Houseboats, Gulmarg skiing, Pahalgam valleys & curated luxury packages.",
+      },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -136,6 +149,7 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
             <CartDrawer />
+            <AIAssistant />
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>

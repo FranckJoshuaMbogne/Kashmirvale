@@ -11,6 +11,7 @@ import { Packages } from "@/components/Packages";
 import { Faq } from "@/components/Faq";
 import { QuickEnquiry } from "@/components/QuickEnquiry";
 import { Reviews } from "@/components/Reviews";
+import { useFeatureFlags } from "@/lib/settings";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,17 +36,18 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { data: flags } = useFeatureFlags();
   return (
     <main className="overflow-x-hidden">
       <Navbar />
       <Hero />
       <Destinations />
       <Experiences />
-      <AIPlanner />
-      <Packages />
-      <Reviews />
+      {flags.ai_planner && <AIPlanner />}
+      {flags.packages && <Packages />}
+      {flags.reviews && <Reviews />}
       <Faq />
-      <QuickEnquiry />
+      {flags.enquiry_form && <QuickEnquiry />}
       <Footer />
       <Toaster position="top-center" richColors />
     </main>
