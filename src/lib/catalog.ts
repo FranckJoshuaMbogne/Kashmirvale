@@ -156,7 +156,6 @@ export const defaultSectionStyles: SectionStyles = {
   gold_color: "oklch(0.78 0.13 75)",
   gradient_start: "oklch(0.28 0.06 210)",
   gradient_end: "oklch(0.4 0.09 195)",
-  hero_gradient_opacity: 55,
   heading_font: "Nunito Sans",
   body_font: "Nunito Sans",
 };
