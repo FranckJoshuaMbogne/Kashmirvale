@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Mountain, ShoppingBag, Moon, Sun, User } from "lucide-react";
+import { useFeatureFlags } from "@/lib/settings";
 import { motion, useScroll, useMotionValueEvent } from "motion/react";
 import { useState } from "react";
 
@@ -15,6 +16,7 @@ const links = [
 ];
 
 export function Navbar({ solid = false }: { solid?: boolean }) {
+  const { data: flags } = useFeatureFlags();
   const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 40));
@@ -52,25 +54,33 @@ export function Navbar({ solid = false }: { solid?: boolean }) {
           Kashmir<span className="text-gradient-gold">Vale</span>
         </Link>
         <div className="hidden items-center gap-8 md:flex">
-          {links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
+          {links
+            .filter(
+              (l) =>
+                (l.href !== "/#planner" || flags.ai_planner) &&
+                (l.href !== "/#packages" || flags.packages),
+            )
+            .map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className={`text-sm font-medium transition-colors hover:text-gold ${
+                  opaque ? "text-muted-foreground" : "text-white/90"
+                }`}
+              >
+                {l.label}
+              </a>
+            ))}
+          {flags.shop && (
+            <Link
+              to="/shop"
               className={`text-sm font-medium transition-colors hover:text-gold ${
                 opaque ? "text-muted-foreground" : "text-white/90"
               }`}
             >
-              {l.label}
-            </a>
-          ))}
-          <Link
-            to="/shop"
-            className={`text-sm font-medium transition-colors hover:text-gold ${
-              opaque ? "text-muted-foreground" : "text-white/90"
-            }`}
-          >
-            Shop
-          </Link>
+              Shop
+            </Link>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button

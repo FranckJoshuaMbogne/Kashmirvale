@@ -2,13 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { Loader2, Sparkles, Tag, Wand2 } from "lucide-react";
+import { CloudSun, Loader2, Luggage, Plus, Sparkles, Tag, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { getRecommendation } from "@/lib/recommend.functions";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/integrations/supabase/client";
+import { useCart } from "@/lib/cart";
+import { formatINR } from "@/lib/products";
 import { useSectionStyles } from "@/lib/site-content";
 
 import { Reveal } from "./Reveal";
@@ -26,6 +27,7 @@ export function AIPlanner() {
   const [month, setMonth] = useState("Apr");
   const [interests, setInterests] = useState("");
   const { data: sectionStyles } = useSectionStyles();
+  const { addItem } = useCart();
 
   function generate() {
     if (!user) {
@@ -47,16 +49,18 @@ export function AIPlanner() {
       }),
     onError: (e: unknown) => {
       const msg = e instanceof Error ? e.message : "Something went wrong";
-      if (msg.includes("429")) toast.error("Too many requests — try again shortly.");
-      else if (msg.includes("402")) toast.error("AI credits exhausted. Please add credits.");
+      if (msg.includes("DAILY_LIMIT"))
+        toast.error(
+          "You've reached today's itinerary limit — try again tomorrow or send us an enquiry.",
+        );
+      else if (msg.includes("429")) toast.error("Too many requests — try again shortly.");
+      else if (msg.includes("AI_NOT_CONFIGURED"))
+        toast.error("The AI planner is being set up. Please send us an enquiry instead.");
+      else if (msg.includes("switched off"))
+        toast.error("The AI planner is temporarily unavailable.");
       else toast.error("Couldn't generate your itinerary. Please retry.");
     },
-    onSuccess: async () => {
-      if (!user) return;
-      await supabase.from("trip_requests").insert({
-        user_id: user.id,
-        details: { travelStyle, duration, month, interests },
-      } as never);
+    onSuccess: () => {
       toast.success("Itinerary generated & saved to your dashboard!");
     },
   });
@@ -64,7 +68,14 @@ export function AIPlanner() {
   const rec = mutation.data;
 
   return (
-    <section id="planner" style={{ background: "linear-gradient(150deg, color-mix(in oklab, var(--gradient-start) var(--planner-gradient-opacity), transparent), color-mix(in oklab, var(--gradient-end) var(--planner-gradient-opacity), transparent))" }} className="py-24 text-white">
+    <section
+      id="planner"
+      style={{
+        background:
+          "linear-gradient(150deg, color-mix(in oklab, var(--gradient-start) var(--planner-gradient-opacity), transparent), color-mix(in oklab, var(--gradient-end) var(--planner-gradient-opacity), transparent))",
+      }}
+      className="py-24 text-white"
+    >
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <div className="mb-3 flex items-center gap-2 text-gold">
@@ -127,9 +138,7 @@ export function AIPlanner() {
                   className="flex h-full min-h-[20rem] flex-col items-center justify-center text-center text-white/60"
                 >
                   <Sparkles className="mb-4 size-10 text-gold" />
-                  <p className="max-w-xs">
-                    Your personalised Kashmir itinerary will appear here.
-                  </p>
+                  <p className="max-w-xs">Your personalised Kashmir itinerary will appear here.</p>
                 </motion.div>
               )}
               {mutation.isPending && (
@@ -153,6 +162,11 @@ export function AIPlanner() {
                 >
                   <h3 className="text-2xl font-bold text-gold">{rec.headline}</h3>
                   <p className="mt-2 text-sm text-white/80">{rec.summary}</p>
+                  {rec.weather && (
+                    <p className="mt-3 flex items-start gap-2 rounded-xl bg-white/5 p-3 text-xs text-white/75">
+                      <CloudSun className="mt-0.5 size-4 shrink-0 text-gold" /> {rec.weather}
+                    </p>
+                  )}
 
                   <div className="mt-6 space-y-3">
                     {rec.itinerary.map((it) => (
@@ -175,26 +189,55 @@ export function AIPlanner() {
                     <div className="space-y-2">
                       {rec.upsells.map((u) => (
                         <div
-                          key={u.name}
+                          key={u.id}
                           className="flex items-center justify-between gap-3 rounded-xl bg-white/5 p-3"
                         >
                           <div>
                             <p className="text-sm font-semibold">{u.name}</p>
                             <p className="text-xs text-white/70">{u.pitch}</p>
                           </div>
-                          <span className="whitespace-nowrap text-sm font-bold text-gold">
-                            {u.price}
-                          </span>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            <span className="whitespace-nowrap text-sm font-bold text-gold">
+                              {formatINR(u.price)}
+                              {u.unit ? (
+                                <span className="ml-1 text-xs font-normal text-white/60">
+                                  {u.unit}
+                                </span>
+                              ) : null}
+                            </span>
+                            <button
+                              onClick={() => addItem({ id: u.id, name: u.name, price: u.price })}
+                              className="inline-flex items-center gap-1 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-gold-foreground"
+                            >
+                              <Plus className="size-3" /> Add
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
                   </div>
 
+                  {rec.packing.length > 0 && (
+                    <div className="mt-6">
+                      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+                        <Luggage className="size-4 text-gold" /> Pack for this trip
+                      </p>
+                      <ul className="flex flex-wrap gap-2">
+                        {rec.packing.map((p) => (
+                          <li
+                            key={p}
+                            className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/80"
+                          >
+                            {p}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   <div className="mt-6 flex items-center justify-between rounded-2xl bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] p-4 text-gold-foreground">
                     <span className="font-semibold">Estimated total</span>
-                    <span className="font-display text-xl font-bold">
-                      {rec.estimatedTotal}
-                    </span>
+                    <span className="font-display text-xl font-bold">{rec.estimatedTotal}</span>
                   </div>
                 </motion.div>
               )}
