@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { CartDrawer } from "../components/CartDrawer";
 import { AIAssistant } from "../components/AIAssistant";
+import { SiteStyleSync } from "../components/SiteStyleSync";
 
 function NotFoundComponent() {
   return (
@@ -110,7 +111,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400..900;1,6..12,400..900&family=Playfair+Display:ital,wght@0,500..900;1,500..900&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Nunito+Sans:ital,opsz,wght@0,6..12,400..900;1,6..12,400..900&family=Playfair+Display:ital,wght@0,500..900;1,500..900&display=swap",
+      },
+      { rel: "preconnect", href: "https://api.fontshare.com" },
+      {
+        rel: "stylesheet",
+        href: "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&display=swap",
       },
       {
         rel: "stylesheet",
@@ -144,6 +150,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+        <SiteStyleSync />
         <AuthProvider>
           <CartProvider>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

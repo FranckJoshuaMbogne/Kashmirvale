@@ -1,107 +1,178 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Mountain, ShoppingBag, Moon, Sun, User } from "lucide-react";
-import { useFeatureFlags } from "@/lib/settings";
-import { motion, useScroll, useMotionValueEvent } from "motion/react";
-import { useState } from "react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Menu,
+  Moon,
+  Phone,
+  ShoppingBag,
+  Sun,
+  User,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
+import { useFeatureFlags } from "@/lib/settings";
 import { useCart } from "@/lib/cart";
 import { useTheme } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
+import { destinationFilters } from "@/lib/catalog";
+import { telLink, whatsappLink } from "@/lib/contact";
+import { useContact, useDestinations, useExperiences } from "@/lib/site-content";
+import { WhatsAppIcon } from "@/components/brand/SectionHeading";
 
-const links = [
-  { label: "Destinations", href: "/#destinations" },
-  { label: "Experiences", href: "/#experiences" },
-  { label: "AI Planner", href: "/#planner" },
-  { label: "Packages", href: "/#packages" },
-];
+type MenuKey = "destinations" | "experiences" | "more" | null;
 
-export function Navbar({ solid = false }: { solid?: boolean }) {
+export function Logo({ className = "" }: { className?: string }) {
+  return (
+    <Link to="/" className={`flex items-center gap-2.5 ${className}`} aria-label="KashmirVale home">
+      <span className="flex size-11 items-center justify-center rounded-full border-2 border-ink/80 bg-white font-display text-lg font-extrabold text-ink shadow-sm">
+        KV
+      </span>
+      <span className="leading-tight">
+        <span className="block font-display text-[1.05rem] font-bold text-ink">
+          Kashmir<span className="text-link">Vale</span>
+        </span>
+        <span className="block whitespace-nowrap text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-ink/70">
+          Paradise, planned
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/** `solid` is kept for backwards compatibility with routes that pass it; the bar is always solid now. */
+export function Navbar(_props: { solid?: boolean } = {}) {
   const { data: flags } = useFeatureFlags();
-  const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 40));
+  const { data: destinations } = useDestinations();
+  const { data: experiences } = useExperiences();
+  const { data: contact } = useContact();
   const { count, openCart } = useCart();
   const { theme, toggle } = useTheme();
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const [open, setOpen] = useState<MenuKey>(null);
+  const [mobile, setMobile] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
-  const opaque = solid || scrolled;
+  const wa = whatsappLink(contact);
+  const tel = telLink(contact);
+
+  useEffect(() => {
+    function onDoc(e: MouseEvent) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpen(null);
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(null);
+        setMobile(false);
+      }
+    }
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   function planTrip() {
-    if (!user) navigate({ to: "/auth", search: { redirect: "/#planner" } });
-    else navigate({ to: "/", hash: "planner" });
+    setMobile(false);
+    if (flags.ai_planner) {
+      if (!user) navigate({ to: "/auth", search: { redirect: "/#planner" } });
+      else navigate({ to: "/", hash: "planner" });
+    } else navigate({ to: "/", hash: "enquiry" });
   }
 
-  return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        opaque
-          ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-soft"
-          : "bg-transparent"
-      }`}
+  const groups = destinationFilters
+    .filter((f) => f !== "All places")
+    .map((f) => ({ title: f, items: destinations.filter((d) => d.filter === f) }))
+    .filter((g) => g.items.length);
+
+  const expGroups = Array.from(new Set(experiences.map((e) => e.category))).map((c) => ({
+    title: c,
+    items: experiences.filter((e) => e.category === c),
+  }));
+
+  const moreLinks = [
+    flags.ai_planner && {
+      label: "AI trip planner",
+      desc: "A day-by-day plan in seconds",
+      href: "/#planner",
+    },
+    flags.packages && {
+      label: "Packages",
+      desc: "Our most-booked Kashmir trips",
+      href: "/#packages",
+    },
+    flags.reviews && { label: "Reviews", desc: "Stories from travellers", href: "/#reviews" },
+    { label: "FAQ", desc: "Seasons, packing, payments", href: "/#faq" },
+    flags.enquiry_form && {
+      label: "Get a quote",
+      desc: "We reply within the day",
+      href: "/#enquiry",
+    },
+  ].filter(Boolean) as { label: string; desc: string; href: string }[];
+
+  const trigger = (key: Exclude<MenuKey, null>, label: string) => (
+    <button
+      type="button"
+      aria-expanded={open === key}
+      onClick={() => setOpen(open === key ? null : key)}
+      onMouseEnter={() => setOpen(key)}
+      className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium text-ink transition-colors ${open === key ? "bg-white" : "hover:bg-white/60"}`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link
-          to="/"
-          className={`flex items-center gap-2 font-display text-xl font-bold ${
-            opaque ? "text-foreground" : "text-white"
-          }`}
-        >
-          <Mountain className="size-6 text-gold" />
-          Kashmir<span className="text-gradient-gold">Vale</span>
-        </Link>
-        <div className="hidden items-center gap-8 md:flex">
-          {links
-            .filter(
-              (l) =>
-                (l.href !== "/#planner" || flags.ai_planner) &&
-                (l.href !== "/#packages" || flags.packages),
-            )
-            .map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                className={`text-sm font-medium transition-colors hover:text-gold ${
-                  opaque ? "text-muted-foreground" : "text-white/90"
-                }`}
-              >
-                {l.label}
-              </a>
-            ))}
+      {label}{" "}
+      <ChevronDown
+        className={`size-3.5 transition-transform ${open === key ? "rotate-180" : ""}`}
+      />
+    </button>
+  );
+
+  const iconBtn = "relative rounded-full p-2.5 text-ink transition-colors hover:bg-white/60";
+
+  return (
+    <header
+      ref={navRef}
+      className="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-brand/95 backdrop-blur-md"
+      onMouseLeave={() => setOpen(null)}
+    >
+      <nav className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Logo />
+
+        <div className="hidden items-center gap-1 lg:flex">
+          <a
+            href="/#top"
+            className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"
+          >
+            Explore
+          </a>
+          {trigger("destinations", "Destinations")}
+          {trigger("experiences", "Experiences")}
           {flags.shop && (
             <Link
               to="/shop"
-              className={`text-sm font-medium transition-colors hover:text-gold ${
-                opaque ? "text-muted-foreground" : "text-white/90"
-              }`}
+              className="rounded-full px-3.5 py-2 text-sm font-medium text-ink hover:bg-white/60"
             >
               Shop
             </Link>
           )}
+          {trigger("more", "More")}
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={toggle}
-            aria-label="Toggle theme"
-            className={`rounded-full p-2.5 transition-colors ${
-              opaque ? "text-foreground hover:bg-muted" : "text-white hover:bg-white/10"
-            }`}
-          >
+
+        <div className="flex items-center gap-1 sm:gap-2">
+          {tel && (
+            <a href={tel} className="btn-ghost-pill hidden px-4 py-2 text-sm xl:inline-flex">
+              <Phone className="size-4" /> {contact.phone}
+            </a>
+          )}
+          <button onClick={toggle} aria-label="Toggle theme" className={iconBtn}>
             {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>
-          <button
-            onClick={openCart}
-            aria-label="Open cart"
-            className={`relative rounded-full p-2.5 transition-colors ${
-              opaque ? "text-foreground hover:bg-muted" : "text-white hover:bg-white/10"
-            }`}
-          >
+          <button onClick={openCart} aria-label="Open cart" className={iconBtn}>
             <ShoppingBag className="size-5" />
             {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-gold-foreground">
+              <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">
                 {count}
               </span>
             )}
@@ -109,20 +180,197 @@ export function Navbar({ solid = false }: { solid?: boolean }) {
           <Link
             to={user ? (isAdmin ? "/admin" : "/dashboard") : "/auth"}
             aria-label="Account"
-            className={`rounded-full p-2.5 transition-colors ${
-              opaque ? "text-foreground hover:bg-muted" : "text-white hover:bg-white/10"
-            }`}
+            className={iconBtn}
           >
             <User className="size-5" />
           </Link>
+          {wa ? (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-whatsapp hidden px-5 py-2.5 text-sm md:inline-flex"
+            >
+              <WhatsAppIcon /> Plan My Trip
+            </a>
+          ) : (
+            <button
+              onClick={planTrip}
+              className="btn-whatsapp hidden px-5 py-2.5 text-sm md:inline-flex"
+            >
+              <WhatsAppIcon /> Plan My Trip
+            </button>
+          )}
           <button
-            onClick={planTrip}
-            className="hidden md:inline-flex rounded-full bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] px-5 py-2.5 text-sm font-semibold text-gold-foreground shadow-glow transition-transform hover:scale-105"
+            onClick={() => setMobile((m) => !m)}
+            aria-label="Menu"
+            aria-expanded={mobile}
+            className={`${iconBtn} lg:hidden`}
           >
-            Plan my trip
+            {mobile ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </nav>
-    </motion.header>
+
+      {/* Desktop mega-menus */}
+      {open && (
+        <div className="absolute inset-x-0 top-full hidden lg:block">
+          <div className="mx-auto max-w-5xl px-6">
+            <div className="mt-2 rounded-2xl border border-border bg-popover p-6 text-popover-foreground shadow-elegant">
+              {open === "destinations" && (
+                <>
+                  <a
+                    href="/#destinations"
+                    onClick={() => setOpen(null)}
+                    className="eyebrow border-none"
+                  >
+                    View all destinations →
+                  </a>
+                  <div className="mt-4 grid grid-cols-4 gap-6">
+                    {groups.map((g) => (
+                      <div key={g.title}>
+                        <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em]">
+                          {g.title}
+                        </p>
+                        <ul className="mt-2 space-y-1.5">
+                          {g.items.map((d) => (
+                            <li key={d.slug}>
+                              <Link
+                                to="/destinations/$slug"
+                                params={{ slug: d.slug }}
+                                onClick={() => setOpen(null)}
+                                className="text-sm text-muted-foreground hover:text-link"
+                              >
+                                {d.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+              {open === "experiences" && (
+                <>
+                  <a
+                    href="/#experiences"
+                    onClick={() => setOpen(null)}
+                    className="eyebrow border-none"
+                  >
+                    View all experiences →
+                  </a>
+                  <div className="mt-4 grid grid-cols-3 gap-6">
+                    {expGroups.map((g) => (
+                      <div key={g.title}>
+                        <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em]">
+                          {g.title}
+                        </p>
+                        <ul className="mt-2 space-y-1.5">
+                          {g.items.map((e) => (
+                            <li key={e.id}>
+                              <a
+                                href="/#experiences"
+                                onClick={() => setOpen(null)}
+                                className="text-sm text-muted-foreground hover:text-link"
+                              >
+                                {e.name}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+              {open === "more" && (
+                <div className="grid grid-cols-2 gap-2">
+                  {moreLinks.map((l) => (
+                    <a
+                      key={l.href}
+                      href={l.href}
+                      onClick={() => setOpen(null)}
+                      className="group flex items-center gap-3 rounded-xl p-3 hover:bg-muted"
+                    >
+                      <span className="flex size-9 items-center justify-center rounded-full bg-brand text-ink">
+                        <ArrowRight className="size-4" />
+                      </span>
+                      <span>
+                        <span className="block text-sm font-semibold">{l.label}</span>
+                        <span className="block text-xs text-muted-foreground">{l.desc}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile menu */}
+      {mobile && (
+        <div className="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-ink/10 bg-background px-5 pb-8 pt-4 lg:hidden">
+          <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Destinations
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2">
+            {destinations.map((d) => (
+              <Link
+                key={d.slug}
+                to="/destinations/$slug"
+                params={{ slug: d.slug }}
+                onClick={() => setMobile(false)}
+                className="text-sm font-medium"
+              >
+                {d.name}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-6 grid gap-1 border-t border-border pt-4">
+            <a href="/#experiences" onClick={() => setMobile(false)} className="py-2 font-semibold">
+              Experiences
+            </a>
+            {flags.shop && (
+              <Link to="/shop" onClick={() => setMobile(false)} className="py-2 font-semibold">
+                Shop
+              </Link>
+            )}
+            {moreLinks.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setMobile(false)}
+                className="py-2 font-semibold"
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+          <div className="mt-6 grid gap-3">
+            {wa ? (
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-whatsapp px-5 py-3"
+              >
+                <WhatsAppIcon /> Plan My Trip on WhatsApp
+              </a>
+            ) : (
+              <button onClick={planTrip} className="btn-whatsapp px-5 py-3">
+                <WhatsAppIcon /> Plan My Trip
+              </button>
+            )}
+            {tel && (
+              <a href={tel} className="btn-ghost-pill px-5 py-3">
+                <Phone className="size-4" /> Call {contact.phone}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

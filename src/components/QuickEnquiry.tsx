@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useFeatureFlags } from "@/lib/settings";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { defaultDestinations } from "@/lib/catalog";
 import { useContact, useDestinations, useSectionStyles } from "@/lib/site-content";
+import { SectionHeading, WhatsAppIcon } from "@/components/brand/SectionHeading";
 import { Reveal } from "./Reveal";
 
 const enquirySchema = z.object({
@@ -71,25 +72,18 @@ export function QuickEnquiry() {
       : null;
 
   return (
-    <section id="enquiry" className="bg-secondary/40 py-20">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="enquiry" className="scroll-mt-24 py-20 sm:py-24">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.85fr_1.15fr]">
         <Reveal>
-          <p className="font-display text-sm font-semibold uppercase tracking-widest text-primary">
-            Talk to a local planner
-          </p>
-          <h2 className="mt-3 text-4xl font-bold sm:text-5xl">{styles.enquiry_title}</h2>
-          <p className="mt-4 max-w-md text-muted-foreground">
-            Tell us the basics and we’ll help shape a Kashmir trip around your dates and interests.
-          </p>
+          <SectionHeading eyebrow="Say hi" title={styles.enquiry_title} subtitle="Drop us a quick note — or skip the form and message a local planner directly." />
           {whatsappHref ? (
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
+              className="btn-whatsapp mt-6 px-6 py-3"
             >
-              <MessageCircle className="size-5" /> Chat on WhatsApp{" "}
-              <ArrowRight className="size-4" />
+              <WhatsAppIcon /> Chat on WhatsApp <ArrowRight className="size-4" />
             </a>
           ) : null}
           {contact.phone ? (
@@ -109,7 +103,7 @@ export function QuickEnquiry() {
             </p>
           ) : null}
         </Reveal>
-        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={submit} className="grid gap-4 rounded-[1.5rem] border border-border bg-card p-6 shadow-soft sm:grid-cols-2 sm:p-8">
           <label className="text-sm font-medium">
             Name <Input name="name" required maxLength={100} className="mt-1" />
           </label>
@@ -160,8 +154,8 @@ export function QuickEnquiry() {
             />
           </label>
           <div className="sm:col-span-2">
-            <Button type="submit" disabled={busy}>
-              {busy ? "Sending…" : "Send trip enquiry"}
+            <Button type="submit" disabled={busy} className="btn-brand h-auto w-full bg-brand py-3 text-base text-ink hover:bg-brand">
+              {busy ? "Sending…" : "Send me a quote"}
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">
               Your enquiry is saved for the KashmirVale team. Email replies are not currently

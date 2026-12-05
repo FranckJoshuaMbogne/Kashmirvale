@@ -1,114 +1,152 @@
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, CreditCard, Headphones, MapPin, Play, Sparkles, Wallet } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 
 import heroImg from "@/assets/hero-kashmir.jpg";
 import { resolveImage } from "@/lib/catalog";
-import { useSectionStyles } from "@/lib/site-content";
-import { Button } from "@/components/ui/button";
+import { whatsappLink } from "@/lib/contact";
+import { formatINR } from "@/lib/products";
+import { useFeatureFlags } from "@/lib/settings";
+import { useContact, useDestinations, useSectionStyles } from "@/lib/site-content";
+import { WhatsAppIcon } from "@/components/brand/SectionHeading";
+
+const fadeUp = (delay: number) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay, duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
+});
 
 export function Hero() {
   const { data: content } = useSectionStyles();
+  const { data: contact } = useContact();
+  const { data: flags } = useFeatureFlags();
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
+  const wa = whatsappLink(contact);
+  const overlay = Math.max(0, Math.min(100, content.hero_overlay_opacity)) / 100;
+  const primaryHref = wa ?? (flags.ai_planner ? "#planner" : "#enquiry");
 
   return (
-    <section ref={ref} id="top" className="relative h-screen overflow-hidden">
-      <motion.div style={{ y, scale }} className="absolute inset-0">
+    <section
+      ref={ref}
+      id="top"
+      className="relative flex min-h-[100svh] items-end overflow-hidden pt-[4.5rem]"
+    >
+      <motion.div style={{ y }} className="absolute inset-0">
         <img
           src={resolveImage(content.hero_image) || heroImg}
           alt="Shikara boats drifting across a misty Dal Lake at sunrise in Kashmir"
           width={1920}
           height={1280}
+          fetchPriority="high"
           className="size-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-deep opacity-30" />
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(180deg, oklch(0.18 0.04 210 / ${Math.max(0, Math.min(100, content.hero_gradient_opacity)) / 100}) 0%, transparent 35%, oklch(0.16 0.04 210 / ${Math.max(0, Math.min(100, content.hero_overlay_opacity)) / 100}) 100%)`,
+            background: `linear-gradient(90deg, oklch(0.16 0.05 268 / ${overlay + 0.15}) 0%, oklch(0.16 0.05 268 / ${overlay * 0.6}) 55%, oklch(0.16 0.05 268 / ${overlay * 0.25}) 100%), linear-gradient(0deg, oklch(0.16 0.05 268 / 0.55) 0%, transparent 40%)`,
           }}
         />
       </motion.div>
 
-      <motion.div
-        style={{ opacity }}
-        className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-6"
-      >
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="mb-6 flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-md"
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-24 sm:px-6 sm:pb-20">
+        <motion.p
+          {...fadeUp(0.1)}
+          className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md"
         >
-          <Star className="size-4 fill-gold text-gold" />
-          {content.hero_badge}
-        </motion.div>
+          <span className="size-1.5 rounded-full bg-brand" /> {content.hero_badge}
+        </motion.p>
 
         <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-4xl text-5xl font-bold leading-[1.05] text-white sm:text-6xl md:text-7xl"
+          {...fadeUp(0.2)}
+          className="mt-6 max-w-4xl text-[2.9rem] font-extrabold leading-[0.98] tracking-[-0.03em] text-white sm:text-7xl lg:text-[5.5rem]"
         >
           {content.hero_title}
           <br />
-          <span className="text-gradient-gold">{content.hero_highlight}</span>
+          <span className="font-[family-name:var(--font-italic)] font-semibold italic tracking-[-0.01em] text-brand">
+            {content.hero_highlight}
+          </span>
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.65, duration: 0.7 }}
-          className="mt-6 max-w-xl text-lg text-white/85"
+          {...fadeUp(0.35)}
+          className="mt-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg"
         >
           {content.hero_subtitle}
         </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.7 }}
-          className="mt-9 flex flex-wrap items-center gap-4"
-        >
-          <Button asChild size="lg" className="group h-auto rounded-full bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] px-7 py-4 font-semibold text-gold-foreground shadow-glow transition-transform hover:scale-105">
+        <motion.div {...fadeUp(0.5)} className="mt-9 flex flex-wrap items-center gap-3">
           <a
-            href="#planner"
+            href={primaryHref}
+            {...(wa ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="btn-whatsapp group px-7 py-3.5 text-base"
           >
-            Build my AI itinerary
-            <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+            {wa ? <WhatsAppIcon /> : null} Plan My Trip{" "}
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </a>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="h-auto rounded-full border-white/40 bg-transparent px-7 py-4 font-semibold text-white backdrop-blur-md hover:bg-white/10 hover:text-white">
           <a
             href="#destinations"
+            className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3.5 font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/10"
           >
-            Explore destinations
+            <Play className="size-4 fill-white" /> See destinations
           </a>
-          </Button>
+          {flags.ai_planner && (
+            <a
+              href="#planner"
+              className="inline-flex items-center gap-2 px-2 py-3.5 text-sm font-semibold text-white/90 underline-offset-4 hover:underline"
+            >
+              <Sparkles className="size-4 text-brand" /> Try the AI planner
+            </a>
+          )}
         </motion.div>
-      </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2 }}
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-white/70"
-      >
-        <div className="flex h-10 w-6 items-start justify-center rounded-full border-2 border-white/50 p-1.5">
-          <motion.div
-            animate={{ y: [0, 12, 0] }}
-            transition={{ repeat: Infinity, duration: 1.6 }}
-            className="h-2 w-1 rounded-full bg-white"
-          />
-        </div>
-      </motion.div>
+        <motion.div
+          {...fadeUp(0.65)}
+          className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80"
+        >
+          <span className="inline-flex items-center gap-2">
+            <MapPin className="size-4 text-brand" /> Srinagar-based team
+          </span>
+          <span className="hidden h-4 w-px bg-white/30 sm:block" />
+          <span>Houseboats · Gulmarg · Pahalgam</span>
+          <span className="hidden h-4 w-px bg-white/30 sm:block" />
+          <span>UPI, cards & PayPal</span>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/** Four reassurance tiles under the hero, like the reference site's stats strip. */
+export function TrustBar() {
+  const { data: destinations } = useDestinations();
+  const from = destinations.length ? Math.min(...destinations.map((d) => d.price)) : 0;
+  const items = [
+    { icon: Headphones, title: "Local support", sub: "Before & during your trip" },
+    {
+      icon: Wallet,
+      title: "Budget-friendly",
+      sub: from ? `Day trips from ${formatINR(from)}` : "Plans for every budget",
+    },
+    { icon: Sparkles, title: "AI trip planner", sub: "Your itinerary in seconds" },
+    { icon: CreditCard, title: "Easy payments", sub: "UPI, cards & PayPal" },
+  ];
+  return (
+    <section aria-label="Why book with us" className="border-y border-border bg-muted">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 sm:px-6 lg:grid-cols-4">
+        {items.map(({ icon: Icon, title, sub }) => (
+          <div key={title} className="flex items-center gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-link shadow-soft">
+              <Icon className="size-5" />
+            </span>
+            <span>
+              <span className="block font-display text-base font-bold sm:text-lg">{title}</span>
+              <span className="block text-sm text-muted-foreground">{sub}</span>
+            </span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

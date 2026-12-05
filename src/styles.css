@@ -34,75 +34,100 @@
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
 
-  --font-display: "Nunito Sans", sans-serif;
-  --font-sans: "Nunito Sans", sans-serif;
+  --font-display: "Cabinet Grotesk", "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-ink: var(--ink);
+  --color-link: var(--link);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
 
-  --shadow-soft: 0 4px 24px -8px color-mix(in oklab, var(--primary) 18%, transparent);
-  --shadow-elegant: 0 24px 60px -20px color-mix(in oklab, var(--primary) 35%, transparent);
-  --shadow-glow: 0 0 48px -8px color-mix(in oklab, var(--gold) 55%, transparent);
+  --shadow-soft: 0 2px 14px -6px color-mix(in oklab, var(--ink) 14%, transparent);
+  --shadow-elegant: 0 22px 50px -24px color-mix(in oklab, var(--ink) 35%, transparent);
+  --shadow-glow: 0 10px 30px -12px color-mix(in oklab, var(--ink) 30%, transparent);
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 1.25rem;
   --font-italic: "Playfair Display", serif;
 
-  --background: oklch(0.99 0.006 95);
-  --foreground: oklch(0.22 0.03 200);
+  /* Brand — sunny yellow header, deep navy ink, WhatsApp green CTAs */
+  --brand: oklch(0.95 0.17 106);          /* #F7F24A */
+  --brand-soft: oklch(0.98 0.08 106);     /* pale yellow for chips & cards */
+  --ink: oklch(0.22 0.07 268);            /* #0E1A3A */
+  --link: oklch(0.45 0.16 268);           /* #2B47AE italic accent */
+  --whatsapp: oklch(0.77 0.16 150);       /* #4FD07D */
+  --whatsapp-foreground: oklch(0.22 0.07 268);
+
+  --background: oklch(1 0 0);
+  --foreground: var(--ink);
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 200);
+  --card-foreground: var(--ink);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 200);
+  --popover-foreground: var(--ink);
 
-  --primary: oklch(0.46 0.09 195);
-  --primary-foreground: oklch(0.99 0.006 95);
+  --primary: oklch(0.22 0.07 268);
+  --primary-foreground: oklch(1 0 0);
 
-  --secondary: oklch(0.95 0.02 190);
-  --secondary-foreground: oklch(0.3 0.05 200);
+  --secondary: oklch(0.97 0.004 260);
+  --secondary-foreground: var(--ink);
 
-  --muted: oklch(0.96 0.012 190);
-  --muted-foreground: oklch(0.5 0.02 200);
+  --muted: oklch(0.975 0.003 260);
+  --muted-foreground: oklch(0.47 0.03 265);
 
-  --accent: oklch(0.93 0.04 160);
-  --accent-foreground: oklch(0.3 0.06 195);
+  --accent: oklch(0.98 0.08 106);
+  --accent-foreground: var(--ink);
 
-  --gold: oklch(0.78 0.13 75);
-  --gold-foreground: oklch(0.25 0.05 60);
+  --gold: oklch(0.95 0.17 106);
+  --gold-foreground: oklch(0.22 0.07 268);
 
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.99 0.006 95);
+  --destructive: oklch(0.6 0.21 25);
+  --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.9 0.015 190);
-  --input: oklch(0.9 0.015 190);
-  --ring: oklch(0.46 0.09 195);
+  --border: oklch(0.92 0.008 260);
+  --input: oklch(0.9 0.01 260);
+  --ring: oklch(0.45 0.16 268);
 
-  --gradient-hero: linear-gradient(180deg, transparent 0%, color-mix(in oklab, oklch(0.18 0.04 210) 78%, transparent) 100%);
-  --gradient-gold: linear-gradient(135deg, oklch(0.82 0.13 80), oklch(0.72 0.14 55));
-  --gradient-deep: linear-gradient(150deg, var(--gradient-start, oklch(0.28 0.06 210)), var(--gradient-end, oklch(0.4 0.09 195)));
+  --gradient-hero: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--ink) 78%, transparent) 100%);
+  --gradient-gold: linear-gradient(135deg, var(--brand), var(--brand));
+  --gradient-start: oklch(0.22 0.07 268);
+  --gradient-end: oklch(0.28 0.08 268);
+  --gradient-deep: linear-gradient(150deg, var(--gradient-start), var(--gradient-end));
+
+  /* Fallbacks — SiteStyleSync overrides these from the admin "section styles" */
+  --hero-overlay-opacity: 0.55;
+  --card-overlay-opacity: 85%;
+  --hero-gradient-opacity: 0.55;
+  --planner-gradient-opacity: 100%;
+  --packages-gradient-opacity: 90%;
+  --cta-gradient-opacity: 100%;
 }
 
 .dark {
-  --background: oklch(0.17 0.03 210);
-  --foreground: oklch(0.97 0.01 90);
-  --card: oklch(0.21 0.035 210);
-  --card-foreground: oklch(0.97 0.01 90);
-  --popover: oklch(0.21 0.035 210);
-  --popover-foreground: oklch(0.97 0.01 90);
-  --primary: oklch(0.7 0.11 190);
-  --primary-foreground: oklch(0.17 0.03 210);
-  --secondary: oklch(0.27 0.04 205);
-  --secondary-foreground: oklch(0.97 0.01 90);
-  --muted: oklch(0.27 0.04 205);
-  --muted-foreground: oklch(0.7 0.02 195);
-  --accent: oklch(0.3 0.05 180);
-  --accent-foreground: oklch(0.97 0.01 90);
-  --gold: oklch(0.8 0.13 78);
-  --gold-foreground: oklch(0.2 0.04 60);
-  --destructive: oklch(0.6 0.2 25);
-  --destructive-foreground: oklch(0.97 0.01 90);
-  --border: oklch(0.32 0.03 205);
-  --input: oklch(0.32 0.03 205);
-  --ring: oklch(0.7 0.11 190);
+  --brand-soft: oklch(0.3 0.06 268);
+  --link: oklch(0.8 0.12 268);
+  --background: oklch(0.17 0.05 268);
+  --foreground: oklch(0.97 0.01 100);
+  --card: oklch(0.21 0.055 268);
+  --card-foreground: oklch(0.97 0.01 100);
+  --popover: oklch(0.21 0.055 268);
+  --popover-foreground: oklch(0.97 0.01 100);
+  --primary: oklch(0.95 0.17 106);
+  --primary-foreground: oklch(0.22 0.07 268);
+  --secondary: oklch(0.26 0.05 268);
+  --secondary-foreground: oklch(0.97 0.01 100);
+  --muted: oklch(0.24 0.05 268);
+  --muted-foreground: oklch(0.75 0.03 265);
+  --accent: oklch(0.3 0.06 268);
+  --accent-foreground: oklch(0.97 0.01 100);
+  --gold-foreground: oklch(0.22 0.07 268);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(0.97 0.01 100);
+  --border: oklch(0.3 0.04 268);
+  --input: oklch(0.32 0.04 268);
+  --ring: oklch(0.95 0.17 106);
 }
 
 @layer base {
@@ -117,6 +142,7 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   .italic, em, i {
@@ -151,4 +177,99 @@
 
 @utility animate-float-slow {
   animation: float-slow 7s ease-in-out infinite;
+}
+
+/* ---------- MyLittleAdventure-style building blocks ---------- */
+
+/* Small uppercase label above section titles, underlined in blue */
+@utility eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--link);
+  padding-bottom: 0.2rem;
+  border-bottom: 1.5px solid currentColor;
+}
+
+/* Italic serif accent word inside a heading */
+@utility accent-italic {
+  font-family: var(--font-italic);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--link);
+}
+
+/* Yellow pill — the primary "Details →" button */
+@utility btn-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  background: var(--brand);
+  color: var(--ink);
+  font-weight: 700;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, var(--brand));
+  transition: transform 0.2s ease, filter 0.2s ease;
+  &:hover { filter: brightness(0.96); transform: translateY(-1px); }
+}
+
+/* Green WhatsApp pill */
+@utility btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: var(--whatsapp);
+  color: var(--whatsapp-foreground);
+  font-weight: 700;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  &:hover { filter: brightness(0.95); transform: translateY(-1px); }
+}
+
+/* White outline pill (phone, secondary actions) */
+@utility btn-ghost-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  border: 1px solid var(--border);
+  transition: background 0.2s ease;
+  &:hover { background: var(--muted); }
+}
+
+/* Filter chip; add data-active="true" for the selected one */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.45rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--foreground);
+  transition: background 0.2s ease, color 0.2s ease;
+  &:hover { background: var(--muted); }
+  &[data-active="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+}
+
+/* Small grey tag inside cards */
+@utility tag {
+  display: inline-flex;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
 }

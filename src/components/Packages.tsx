@@ -1,82 +1,122 @@
-import { Check, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, ShoppingBag } from "lucide-react";
 
+import heroImg from "@/assets/hero-kashmir.jpg";
+import gulmargImg from "@/assets/dest-gulmarg.jpg";
+import pahalgamImg from "@/assets/dest-pahalgam.jpg";
 import { useCart } from "@/lib/cart";
-import { Reveal } from "./Reveal";
-import { usePackages } from "@/lib/site-content";
+import { whatsappLink } from "@/lib/contact";
 import { formatINR } from "@/lib/products";
-import { useSectionStyles } from "@/lib/site-content";
+import { useContact, usePackages, useSectionStyles } from "@/lib/site-content";
+import { SectionHeading, WhatsAppIcon } from "@/components/brand/SectionHeading";
+import { Reveal } from "./Reveal";
+
+const packageImages = [heroImg, pahalgamImg, gulmargImg];
 
 export function Packages() {
   const { addItem } = useCart();
   const { data: plans } = usePackages();
   const { data: sectionStyles } = useSectionStyles();
+  const { data: contact } = useContact();
+
   return (
-    <section id="packages" className="mx-auto max-w-7xl px-6 py-24">
+    <section id="packages" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-6 sm:py-24">
       <Reveal>
-        <div className="text-center">
-          <p className="font-display text-sm font-semibold uppercase tracking-widest text-primary">
-            Curated packages
-          </p>
-          <h2 className="mt-3 text-4xl font-bold sm:text-5xl">{sectionStyles.packages_title}</h2>
-        </div>
+        <SectionHeading
+          eyebrow="Our top sellers"
+          title={sectionStyles.packages_title}
+          subtitle="Hand-built Kashmir itineraries — houseboat nights, valley days and snow in Gulmarg. Every one can be tailored."
+        />
       </Reveal>
 
-      <div className="mt-14 grid gap-6 lg:grid-cols-3">
-        {plans.map((p, i) => (
-          <Reveal key={p.name} delay={i}>
-            <div
-              style={p.featured ? { background: "linear-gradient(150deg, color-mix(in oklab, var(--gradient-start) var(--packages-gradient-opacity), transparent), color-mix(in oklab, var(--gradient-end) var(--packages-gradient-opacity), transparent))" } : undefined}
-              className={`relative flex h-full flex-col rounded-xl border p-8 transition-all duration-300 hover:-translate-y-2 ${
-                p.featured
-                  ? "border-gold bg-gradient-deep text-white shadow-elegant"
-                  : "border-border bg-card shadow-soft"
-              }`}
-            >
-              {p.featured && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] px-4 py-1 text-xs font-bold text-gold-foreground shadow-glow">
-                  Most popular
-                </span>
-              )}
-              <h3 className="text-xl font-bold">{p.name}</h3>
-              <p className="mt-4 font-display text-4xl font-bold">
-                {formatINR(p.price)}
-                <span
-                  className={`block text-sm font-normal ${p.featured ? "text-white/70" : "text-muted-foreground"}`}
-                >
-                  {p.unit}
-                </span>
-              </p>
-              <ul className="mt-6 flex-1 space-y-3">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-3 text-sm">
-                    <Check
-                      className={`size-4 shrink-0 ${p.featured ? "text-gold" : "text-primary"}`}
-                    />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <button
-                onClick={() => {
-                  addItem({
-                    id: `trip-${p.id}`,
-                    name: `${p.name} (${p.unit})`,
-                    price: p.price,
-                  });
-                }}
-                className={`mt-8 flex items-center justify-center gap-2 rounded-full px-6 py-3 text-center font-semibold transition-transform hover:scale-105 ${
-                  p.featured
-                    ? "bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] text-gold-foreground shadow-glow"
-                    : "bg-primary text-primary-foreground"
-                }`}
+      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        {plans.map((p, i) => {
+          const wa = whatsappLink(
+            contact,
+            `Hi KashmirVale! I'm interested in the ${p.name} package. Can you share dates and pricing?`,
+          );
+          const [nights, ...route] = p.features;
+          return (
+            <Reveal key={p.id ?? p.name} delay={i}>
+              <article
+                className={`relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border bg-card shadow-soft transition-shadow hover:shadow-elegant ${p.featured ? "border-ink ring-2 ring-brand" : "border-border"}`}
               >
-                <ShoppingBag className="size-4" /> Add trip to cart
-              </button>
-
-
-            </div>
-          </Reveal>
-        ))}
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <img
+                    src={packageImages[i % packageImages.length]}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  {p.featured && (
+                    <span className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-ink">
+                      Most popular
+                    </span>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+                    <div>
+                      <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">
+                        Kashmir
+                      </p>
+                      <h3 className="font-display text-2xl font-bold">{p.name}</h3>
+                    </div>
+                    {nights && (
+                      <span className="shrink-0 rounded-full bg-black/45 px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.14em] backdrop-blur-md">
+                        {nights}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <ul className="mb-5 flex-1 space-y-2.5">
+                    {route.map((f) => (
+                      <li
+                        key={f}
+                        className="flex items-start gap-2.5 text-sm text-muted-foreground"
+                      >
+                        <Check className="mt-0.5 size-4 shrink-0 text-link" /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex items-end justify-between gap-3 border-t border-border pt-4">
+                    <div>
+                      <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                        Starts from
+                      </p>
+                      <p className="font-display text-2xl font-bold">
+                        {formatINR(p.price)}{" "}
+                        <span className="text-xs font-medium text-muted-foreground">{p.unit}</span>
+                      </p>
+                    </div>
+                    <button
+                      onClick={() =>
+                        addItem({
+                          id: `trip-${p.id}`,
+                          name: `${p.name} (${p.unit})`,
+                          price: p.price,
+                        })
+                      }
+                      aria-label={`Add ${p.name} to cart`}
+                      className="btn-brand px-4 py-2 text-sm"
+                    >
+                      <ShoppingBag className="size-3.5" /> Book
+                    </button>
+                  </div>
+                  {wa && (
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-whatsapp mt-3 w-full px-4 py-2.5 text-sm"
+                    >
+                      <WhatsAppIcon /> Enquire on WhatsApp <ArrowRight className="size-3.5" />
+                    </a>
+                  )}
+                </div>
+              </article>
+            </Reveal>
+          );
+        })}
       </div>
     </section>
   );

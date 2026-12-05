@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useSectionStyles } from "@/lib/site-content";
 import { Reveal } from "./Reveal";
+import { SectionHeading } from "@/components/brand/SectionHeading";
 
 type Review = { id: string; author_name: string; destination: string | null; rating: number; comment: string; created_at: string };
 
@@ -45,20 +46,19 @@ export function Reviews() {
   }
 
   return (
-    <section id="reviews" className="bg-muted/40 py-20">
-      <div className="mx-auto max-w-7xl px-6">
+    <section id="reviews" className="scroll-mt-24 bg-muted py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6">
         <Reveal>
-          <p className="font-display text-sm font-semibold uppercase tracking-widest text-primary">From the valley, with love</p>
-          <h2 className="mt-3 text-4xl font-bold sm:text-5xl">{styles.reviews_title}</h2>
+          <SectionHeading eyebrow="From our travellers" title={styles.reviews_title} />
         </Reveal>
         {reviews.length ? <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((r) => <article key={r.id} className="border-t border-border py-5">
-            <div className="flex gap-1" aria-label={`${r.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} className={`size-4 ${i < r.rating ? "fill-gold text-gold" : "text-muted-foreground/40"}`} />)}</div>
+          {reviews.map((r) => <article key={r.id} className="rounded-[1.25rem] border border-border bg-card p-6 shadow-soft">
+            <div className="flex gap-1" aria-label={`${r.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} className={`size-4 ${i < r.rating ? "fill-[oklch(0.82_0.17_85)] text-[oklch(0.82_0.17_85)]" : "text-muted-foreground/40"}`} />)}</div>
             <blockquote className="mt-3 text-base leading-relaxed text-foreground">“{r.comment}”</blockquote>
             <p className="mt-4 text-sm font-semibold">{r.author_name}{r.destination ? <span className="font-normal text-muted-foreground"> · {r.destination}</span> : null}</p>
           </article>)}
         </div> : <p className="mt-8 text-sm text-muted-foreground">New traveller stories will appear here soon.</p>}
-        <div className="mt-12 max-w-xl border-t border-border pt-8">
+        <div className="mt-12 max-w-xl rounded-[1.25rem] border border-border bg-card p-6">
           <h3 className="text-xl font-bold">Share your experience</h3>
           {user ? <form onSubmit={submit} className="mt-4 space-y-3">
             <label className="block text-sm font-medium">Your rating
@@ -72,9 +72,9 @@ export function Reviews() {
             <label className="block text-sm font-medium">Your review
               <textarea required minLength={5} maxLength={1000} rows={4} value={comment} onChange={(e) => setComment(e.target.value)} className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2" />
             </label>
-            <Button type="submit" disabled={busy}>{busy ? "Submitting…" : "Send review"}</Button>
+            <Button type="submit" disabled={busy} className="btn-brand h-auto bg-brand px-6 py-2.5 text-ink hover:bg-brand">{busy ? "Submitting…" : "Send review"}</Button>
             <p className="text-xs text-muted-foreground">Reviews are shown publicly after moderation.</p>
-          </form> : <p className="mt-2 text-sm text-muted-foreground"><Link to="/auth" search={{ redirect: "/#reviews" }} className="text-primary underline">Sign in</Link> to share a review.</p>}
+          </form> : <p className="mt-2 text-sm text-muted-foreground"><Link to="/auth" search={{ redirect: "/#reviews" }} className="font-semibold text-link underline">Sign in</Link> to share a review.</p>}
         </div>
       </div>
     </section>

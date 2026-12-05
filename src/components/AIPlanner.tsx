@@ -12,6 +12,7 @@ import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { useSectionStyles } from "@/lib/site-content";
 
+import { AccentText } from "@/components/brand/SectionHeading";
 import { Reveal } from "./Reveal";
 
 const styles = ["Romantic", "Family", "Adventure", "Luxury", "Budget"];
@@ -74,18 +75,18 @@ export function AIPlanner() {
         background:
           "linear-gradient(150deg, color-mix(in oklab, var(--gradient-start) var(--planner-gradient-opacity), transparent), color-mix(in oklab, var(--gradient-end) var(--planner-gradient-opacity), transparent))",
       }}
-      className="py-24 text-white"
+      className="scroll-mt-20 py-20 text-white sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
-          <div className="mb-3 flex items-center gap-2 text-gold">
+          <div className="mb-3 flex items-center gap-2 text-brand">
             <Sparkles className="size-5" />
             <p className="font-display text-sm font-semibold uppercase tracking-widest">
               {sectionStyles.planner_subtitle}
             </p>
           </div>
-          <h2 className="max-w-3xl text-4xl font-bold sm:text-5xl">
-            {sectionStyles.planner_title}
+          <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] sm:text-5xl">
+            <AccentText text={sectionStyles.planner_title} accentClassName="font-[family-name:var(--font-italic)] italic font-semibold text-brand" />
           </h2>
         </Reveal>
 
@@ -112,7 +113,7 @@ export function AIPlanner() {
               <button
                 onClick={generate}
                 disabled={mutation.isPending}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] px-6 py-4 font-semibold text-gold-foreground shadow-glow transition-transform hover:scale-[1.02] disabled:opacity-70"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-gold px-6 py-4 font-semibold text-gold-foreground shadow-glow transition-transform hover:scale-[1.02] disabled:opacity-70"
               >
                 {mutation.isPending ? (
                   <>
@@ -235,7 +236,7 @@ export function AIPlanner() {
                     </div>
                   )}
 
-                  <div className="mt-6 flex items-center justify-between rounded-2xl bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] p-4 text-gold-foreground">
+                  <div className="mt-6 flex items-center justify-between rounded-2xl bg-gold p-4 text-gold-foreground">
                     <span className="font-semibold">Estimated total</span>
                     <span className="font-display text-xl font-bold">{rec.estimatedTotal}</span>
                   </div>

@@ -86,7 +86,7 @@ export function AIAssistant() {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close travel assistant" : "Open travel assistant"}
-        className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] text-gold-foreground shadow-glow transition-transform hover:scale-105"
+        className="fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full border border-ink/15 bg-brand text-ink shadow-elegant transition-transform hover:scale-105"
       >
         {open ? <X className="size-6" /> : <MessageCircleHeart className="size-6" />}
       </button>
