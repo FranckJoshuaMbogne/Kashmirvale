@@ -3,5 +3,6 @@
 - [x] Give admins controls for destination and experience content, prices, and section styling.
 - [x] Add enquiry and review moderation to the admin area.
 - [x] Review page metadata and include destination pages in the sitemap.
+- [x] Add more Kashmir souvenir products with product imagery in the shop.
 - [ ] Verify the homepage, destination detail pages, enquiry, reviews, and admin-facing changes.
 - [ ] Commit the completed work.

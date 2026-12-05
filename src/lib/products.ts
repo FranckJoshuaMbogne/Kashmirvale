@@ -4,6 +4,8 @@ import cap from "@/assets/shop-cap.jpg";
 import papier from "@/assets/shop-papier.jpg";
 import saffron from "@/assets/shop-saffron.jpg";
 import walnut from "@/assets/shop-walnut.jpg";
+import kahwa from "@/assets/shop-kahwa.jpg";
+import cushion from "@/assets/shop-cushion.jpg";
 
 export type Product = {
   id: string;
@@ -54,6 +56,22 @@ export const products: Product[] = [
     price: 1999,
     image: saffron,
     category: "Gourmet",
+  },
+  {
+    id: "kahwa-gift-set",
+    name: "Kashmiri Kahwa Gift Set",
+    tagline: "A brass tea caddy and traditional glasses for sharing saffron-spiced kahwa.",
+    price: 2499,
+    image: kahwa,
+    category: "Gourmet",
+  },
+  {
+    id: "sozni-cushion-cover",
+    name: "Sozni Embroidered Cushion Cover",
+    tagline: "Detailed needlework brings Kashmiri floral artistry into your home.",
+    price: 3499,
+    image: cushion,
+    category: "Home",
   },
   {
     id: "walnut-bowl",
