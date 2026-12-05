@@ -45,7 +45,7 @@ export function Hero() {
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(90deg, oklch(0.16 0.05 268 / ${overlay + 0.15}) 0%, oklch(0.16 0.05 268 / ${overlay * 0.6}) 55%, oklch(0.16 0.05 268 / ${overlay * 0.25}) 100%), linear-gradient(0deg, oklch(0.16 0.05 268 / 0.55) 0%, transparent 40%)`,
+            background: `linear-gradient(90deg, oklch(0.17 0.07 290 / ${overlay + 0.15}) 0%, oklch(0.17 0.07 290 / ${overlay * 0.6}) 55%, oklch(0.17 0.07 290 / ${overlay * 0.25}) 100%), linear-gradient(0deg, oklch(0.17 0.07 290 / 0.55) 0%, transparent 40%)`,
           }}
         />
       </motion.div>
@@ -55,7 +55,7 @@ export function Hero() {
           {...fadeUp(0.1)}
           className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md"
         >
-          <span className="size-1.5 rounded-full bg-brand" /> {content.hero_badge}
+          <span className="size-1.5 rounded-full bg-saffron" /> {content.hero_badge}
         </motion.p>
 
         <motion.h1
@@ -64,7 +64,7 @@ export function Hero() {
         >
           {content.hero_title}
           <br />
-          <span className="font-[family-name:var(--font-italic)] font-semibold italic tracking-[-0.01em] text-brand">
+          <span className="font-[family-name:var(--font-italic)] font-semibold italic tracking-[-0.01em] text-saffron">
             {content.hero_highlight}
           </span>
         </motion.h1>
@@ -96,7 +96,7 @@ export function Hero() {
               href="#planner"
               className="inline-flex items-center gap-2 px-2 py-3.5 text-sm font-semibold text-white/90 underline-offset-4 hover:underline"
             >
-              <Sparkles className="size-4 text-brand" /> Try the AI planner
+              <Sparkles className="size-4 text-saffron" /> Try the AI planner
             </a>
           )}
         </motion.div>
@@ -106,7 +106,7 @@ export function Hero() {
           className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/80"
         >
           <span className="inline-flex items-center gap-2">
-            <MapPin className="size-4 text-brand" /> Srinagar-based team
+            <MapPin className="size-4 text-saffron" /> Srinagar-based team
           </span>
           <span className="hidden h-4 w-px bg-white/30 sm:block" />
           <span>Houseboats · Gulmarg · Pahalgam</span>

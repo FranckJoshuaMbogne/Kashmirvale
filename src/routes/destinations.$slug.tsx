@@ -70,7 +70,7 @@ function DestinationDetail() {
           </p>
           <Button
             asChild
-            className="btn-brand mt-6 h-auto bg-brand px-6 py-3 text-ink hover:bg-brand"
+            className="btn-brand mt-6 h-auto bg-brand px-6 py-3 text-white hover:bg-brand"
           >
             <Link to="/" hash="destinations">
               Browse destinations
@@ -130,7 +130,7 @@ function DestinationDetail() {
           fetchPriority="high"
           className="absolute inset-0 size-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.16_0.05_268/0.92)] via-[oklch(0.16_0.05_268/0.35)] to-[oklch(0.16_0.05_268/0.15)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.17_0.07_290/0.92)] via-[oklch(0.17_0.07_290/0.35)] to-[oklch(0.17_0.07_290/0.15)]" />
         <div className="relative mx-auto flex min-h-[25.5rem] max-w-7xl flex-col justify-end px-5 pb-10 pt-10 sm:min-h-[29.5rem] sm:px-6">
           <Link
             to="/"
@@ -141,7 +141,7 @@ function DestinationDetail() {
           </Link>
           <Reveal>
             <span className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-white/85">
-              <MapPin className="size-3.5 text-brand" /> {destination.tag}
+              <MapPin className="size-3.5 text-saffron" /> {destination.tag}
             </span>
             <h1 className="mt-2 text-5xl font-extrabold tracking-[-0.03em] sm:text-7xl">
               {destination.name}
@@ -187,7 +187,7 @@ function DestinationDetail() {
               {destination.highlights.map((h) => (
                 <span
                   key={h}
-                  className="rounded-full border border-ink/15 bg-brand px-3.5 py-1.5 text-sm font-medium text-ink"
+                  className="rounded-full border border-brand/20 bg-brand-soft px-3.5 py-1.5 text-sm font-medium text-link"
                 >
                   {h}
                 </span>
@@ -335,7 +335,7 @@ function DestinationDetail() {
       )}
 
       {/* Navy CTA band */}
-      <section className="bg-ink py-16 text-center text-white">
+      <section className="bg-brand-deep py-16 text-center text-white">
         <div className="mx-auto max-w-2xl px-5">
           <h2 className="text-3xl font-bold sm:text-4xl">Ready for {destination.name}?</h2>
           <p className="mt-3 text-white/75">
@@ -387,7 +387,7 @@ function StopNumber({ n }: { n: number }) {
   return (
     <span className="flex shrink-0 flex-col items-center">
       <span className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-link">Stop</span>
-      <span className="mt-1 flex size-9 items-center justify-center rounded-full border border-ink/15 bg-brand text-sm font-bold text-ink">
+      <span className="mt-1 flex size-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
         {n}
       </span>
     </span>

@@ -37,7 +37,10 @@
   --font-display: "Cabinet Grotesk", "Manrope", system-ui, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-deep: var(--brand-deep);
+  --color-saffron: var(--saffron);
   --color-ink: var(--ink);
   --color-link: var(--link);
   --color-whatsapp: var(--whatsapp);
@@ -52,13 +55,16 @@
   --radius: 1.25rem;
   --font-italic: "Playfair Display", serif;
 
-  /* Brand — sunny yellow header, deep navy ink, WhatsApp green CTAs */
-  --brand: oklch(0.95 0.17 106);          /* #F7F24A */
-  --brand-soft: oklch(0.98 0.08 106);     /* pale yellow for chips & cards */
-  --ink: oklch(0.22 0.07 268);            /* #0E1A3A */
-  --link: oklch(0.45 0.16 268);           /* #2B47AE italic accent */
-  --whatsapp: oklch(0.77 0.16 150);       /* #4FD07D */
-  --whatsapp-foreground: oklch(0.22 0.07 268);
+  /* Brand — saffron-crocus purple, deep plum panels, saffron accents, WhatsApp green */
+  --brand: oklch(0.5 0.22 292);           /* #6B3FD6 royal purple */
+  --brand-foreground: oklch(1 0 0);
+  --brand-soft: oklch(0.965 0.025 295);   /* lavender tint for chips & open states */
+  --brand-deep: oklch(0.25 0.1 292);      /* #2A1752 deep plum — header/footer panels */
+  --saffron: oklch(0.8 0.15 68);          /* #F6A63A — accent on dark backgrounds */
+  --ink: oklch(0.21 0.06 285);            /* deep plum-navy text */
+  --link: oklch(0.47 0.21 292);           /* italic accent words on light backgrounds */
+  --whatsapp: oklch(0.72 0.17 150);       /* #25C366-ish */
+  --whatsapp-foreground: oklch(1 0 0);
 
   --background: oklch(1 0 0);
   --foreground: var(--ink);
@@ -68,32 +74,32 @@
   --popover: oklch(1 0 0);
   --popover-foreground: var(--ink);
 
-  --primary: oklch(0.22 0.07 268);
+  --primary: oklch(0.5 0.22 292);
   --primary-foreground: oklch(1 0 0);
 
-  --secondary: oklch(0.97 0.004 260);
+  --secondary: oklch(0.97 0.01 292);
   --secondary-foreground: var(--ink);
 
-  --muted: oklch(0.975 0.003 260);
-  --muted-foreground: oklch(0.47 0.03 265);
+  --muted: oklch(0.977 0.008 292);
+  --muted-foreground: oklch(0.47 0.035 285);
 
-  --accent: oklch(0.98 0.08 106);
+  --accent: oklch(0.965 0.025 295);
   --accent-foreground: var(--ink);
 
-  --gold: oklch(0.95 0.17 106);
-  --gold-foreground: oklch(0.22 0.07 268);
+  --gold: oklch(0.8 0.15 68);
+  --gold-foreground: oklch(0.21 0.06 285);
 
   --destructive: oklch(0.6 0.21 25);
   --destructive-foreground: oklch(1 0 0);
 
-  --border: oklch(0.92 0.008 260);
-  --input: oklch(0.9 0.01 260);
-  --ring: oklch(0.45 0.16 268);
+  --border: oklch(0.92 0.012 292);
+  --input: oklch(0.9 0.015 292);
+  --ring: oklch(0.5 0.22 292);
 
   --gradient-hero: linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--ink) 78%, transparent) 100%);
   --gradient-gold: linear-gradient(135deg, var(--brand), var(--brand));
-  --gradient-start: oklch(0.22 0.07 268);
-  --gradient-end: oklch(0.28 0.08 268);
+  --gradient-start: oklch(0.25 0.1 292);
+  --gradient-end: oklch(0.36 0.15 295);
   --gradient-deep: linear-gradient(150deg, var(--gradient-start), var(--gradient-end));
 
   /* Fallbacks — SiteStyleSync overrides these from the admin "section styles" */
@@ -106,28 +112,28 @@
 }
 
 .dark {
-  --brand-soft: oklch(0.3 0.06 268);
-  --link: oklch(0.8 0.12 268);
-  --background: oklch(0.17 0.05 268);
+  --brand-soft: oklch(0.3 0.08 292);
+  --link: oklch(0.8 0.12 292);
+  --background: oklch(0.17 0.05 288);
   --foreground: oklch(0.97 0.01 100);
-  --card: oklch(0.21 0.055 268);
+  --card: oklch(0.21 0.06 288);
   --card-foreground: oklch(0.97 0.01 100);
-  --popover: oklch(0.21 0.055 268);
+  --popover: oklch(0.21 0.06 288);
   --popover-foreground: oklch(0.97 0.01 100);
-  --primary: oklch(0.95 0.17 106);
-  --primary-foreground: oklch(0.22 0.07 268);
-  --secondary: oklch(0.26 0.05 268);
+  --primary: oklch(0.72 0.16 292);
+  --primary-foreground: oklch(0.17 0.05 288);
+  --secondary: oklch(0.26 0.06 288);
   --secondary-foreground: oklch(0.97 0.01 100);
-  --muted: oklch(0.24 0.05 268);
-  --muted-foreground: oklch(0.75 0.03 265);
-  --accent: oklch(0.3 0.06 268);
+  --muted: oklch(0.24 0.06 288);
+  --muted-foreground: oklch(0.76 0.03 288);
+  --accent: oklch(0.3 0.08 292);
   --accent-foreground: oklch(0.97 0.01 100);
-  --gold-foreground: oklch(0.22 0.07 268);
+  --gold-foreground: oklch(0.17 0.05 288);
   --destructive: oklch(0.62 0.2 25);
   --destructive-foreground: oklch(0.97 0.01 100);
-  --border: oklch(0.3 0.04 268);
-  --input: oklch(0.32 0.04 268);
-  --ring: oklch(0.95 0.17 106);
+  --border: oklch(0.3 0.05 288);
+  --input: oklch(0.32 0.05 288);
+  --ring: oklch(0.72 0.16 292);
 }
 
 @layer base {
@@ -202,7 +208,7 @@
   color: var(--link);
 }
 
-/* Yellow pill — the primary "Details →" button */
+/* Purple pill — the primary "Details →" button */
 @utility btn-brand {
   display: inline-flex;
   align-items: center;
@@ -210,11 +216,11 @@
   gap: 0.4rem;
   border-radius: 9999px;
   background: var(--brand);
-  color: var(--ink);
+  color: var(--brand-foreground);
   font-weight: 700;
-  border: 1px solid color-mix(in oklab, var(--ink) 12%, var(--brand));
+  box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--brand) 70%, transparent);
   transition: transform 0.2s ease, filter 0.2s ease;
-  &:hover { filter: brightness(0.96); transform: translateY(-1px); }
+  &:hover { filter: brightness(1.08); transform: translateY(-1px); }
 }
 
 /* Green WhatsApp pill */

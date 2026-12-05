@@ -26,14 +26,14 @@ type MenuKey = "destinations" | "experiences" | "more" | null;
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link to="/" className={`flex items-center gap-2.5 ${className}`} aria-label="KashmirVale home">
-      <span className="flex size-11 items-center justify-center rounded-full border-2 border-ink/80 bg-white font-display text-lg font-extrabold text-ink shadow-sm">
+      <span className="flex size-11 items-center justify-center rounded-full border-2 border-saffron bg-white font-display text-lg font-extrabold text-brand shadow-sm">
         KV
       </span>
       <span className="leading-tight">
-        <span className="block font-display text-[1.05rem] font-bold text-ink">
-          Kashmir<span className="text-link">Vale</span>
+        <span className="block font-display text-[1.05rem] font-bold text-white">
+          Kashmir<span className="text-saffron">Vale</span>
         </span>
-        <span className="block whitespace-nowrap text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-ink/70">
+        <span className="block whitespace-nowrap text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-white/70">
           Paradise, planned
         </span>
       </span>
@@ -120,7 +120,7 @@ export function Navbar(_props: { solid?: boolean } = {}) {
       aria-expanded={open === key}
       onClick={() => setOpen(open === key ? null : key)}
       onMouseEnter={() => setOpen(key)}
-      className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium text-ink transition-colors ${open === key ? "bg-white" : "hover:bg-white/60"}`}
+      className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium text-white transition-colors ${open === key ? "bg-white/15" : "hover:bg-white/10"}`}
     >
       {label}{" "}
       <ChevronDown
@@ -129,12 +129,12 @@ export function Navbar(_props: { solid?: boolean } = {}) {
     </button>
   );
 
-  const iconBtn = "relative rounded-full p-2.5 text-ink transition-colors hover:bg-white/60";
+  const iconBtn = "relative rounded-full p-2.5 text-white transition-colors hover:bg-white/10";
 
   return (
     <header
       ref={navRef}
-      className="fixed inset-x-0 top-0 z-50 border-b border-ink/10 bg-brand/95 backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-brand-deep/95 text-white backdrop-blur-md"
       onMouseLeave={() => setOpen(null)}
     >
       <nav className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -143,7 +143,7 @@ export function Navbar(_props: { solid?: boolean } = {}) {
         <div className="hidden items-center gap-1 lg:flex">
           <a
             href="/#top"
-            className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand"
           >
             Explore
           </a>
@@ -152,7 +152,7 @@ export function Navbar(_props: { solid?: boolean } = {}) {
           {flags.shop && (
             <Link
               to="/shop"
-              className="rounded-full px-3.5 py-2 text-sm font-medium text-ink hover:bg-white/60"
+              className="rounded-full px-3.5 py-2 text-sm font-medium text-white hover:bg-white/10"
             >
               Shop
             </Link>
@@ -172,7 +172,7 @@ export function Navbar(_props: { solid?: boolean } = {}) {
           <button onClick={openCart} aria-label="Open cart" className={iconBtn}>
             <ShoppingBag className="size-5" />
             {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-saffron text-[11px] font-bold text-ink">
                 {count}
               </span>
             )}
@@ -293,7 +293,7 @@ export function Navbar(_props: { solid?: boolean } = {}) {
                       onClick={() => setOpen(null)}
                       className="group flex items-center gap-3 rounded-xl p-3 hover:bg-muted"
                     >
-                      <span className="flex size-9 items-center justify-center rounded-full bg-brand text-ink">
+                      <span className="flex size-9 items-center justify-center rounded-full bg-brand text-white">
                         <ArrowRight className="size-4" />
                       </span>
                       <span>
@@ -311,7 +311,7 @@ export function Navbar(_props: { solid?: boolean } = {}) {
 
       {/* Mobile menu */}
       {mobile && (
-        <div className="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-ink/10 bg-background px-5 pb-8 pt-4 lg:hidden">
+        <div className="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-white/10 bg-background text-foreground px-5 pb-8 pt-4 lg:hidden">
           <p className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             Destinations
           </p>

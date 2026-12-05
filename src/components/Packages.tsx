@@ -38,7 +38,7 @@ export function Packages() {
           return (
             <Reveal key={p.id ?? p.name} delay={i}>
               <article
-                className={`relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border bg-card shadow-soft transition-shadow hover:shadow-elegant ${p.featured ? "border-ink ring-2 ring-brand" : "border-border"}`}
+                className={`relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border bg-card shadow-soft transition-shadow hover:shadow-elegant ${p.featured ? "border-brand ring-4 ring-brand/15" : "border-border"}`}
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img
@@ -49,7 +49,7 @@ export function Packages() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                   {p.featured && (
-                    <span className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-ink">
+                    <span className="absolute left-4 top-4 rounded-full bg-brand px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-white">
                       Most popular
                     </span>
                   )}

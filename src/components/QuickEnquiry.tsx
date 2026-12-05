@@ -75,7 +75,11 @@ export function QuickEnquiry() {
     <section id="enquiry" className="scroll-mt-24 py-20 sm:py-24">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-6 lg:grid-cols-[0.85fr_1.15fr]">
         <Reveal>
-          <SectionHeading eyebrow="Say hi" title={styles.enquiry_title} subtitle="Drop us a quick note — or skip the form and message a local planner directly." />
+          <SectionHeading
+            eyebrow="Say hi"
+            title={styles.enquiry_title}
+            subtitle="Drop us a quick note — or skip the form and message a local planner directly."
+          />
           {whatsappHref ? (
             <a
               href={whatsappHref}
@@ -103,7 +107,10 @@ export function QuickEnquiry() {
             </p>
           ) : null}
         </Reveal>
-        <form onSubmit={submit} className="grid gap-4 rounded-[1.5rem] border border-border bg-card p-6 shadow-soft sm:grid-cols-2 sm:p-8">
+        <form
+          onSubmit={submit}
+          className="grid gap-4 rounded-[1.5rem] border border-border bg-card p-6 shadow-soft sm:grid-cols-2 sm:p-8"
+        >
           <label className="text-sm font-medium">
             Name <Input name="name" required maxLength={100} className="mt-1" />
           </label>
@@ -154,7 +161,11 @@ export function QuickEnquiry() {
             />
           </label>
           <div className="sm:col-span-2">
-            <Button type="submit" disabled={busy} className="btn-brand h-auto w-full bg-brand py-3 text-base text-ink hover:bg-brand">
+            <Button
+              type="submit"
+              disabled={busy}
+              className="btn-brand h-auto w-full bg-brand py-3 text-base text-white hover:bg-brand"
+            >
               {busy ? "Sending…" : "Send me a quote"}
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">

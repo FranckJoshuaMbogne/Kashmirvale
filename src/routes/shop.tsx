@@ -1,114 +1,115 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "motion/react";
-import { Plus, ShoppingBag } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { BadgeCheck, Gift, MapPin, ShoppingBag } from "lucide-react";
 
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { Reveal } from "@/components/Reveal";
-import { useCart } from "@/lib/cart";
-import { formatINR, products } from "@/lib/products";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { ProductCard } from "@/components/ProductCard";
+import { productCategories, products } from "@/lib/products";
+import { breadcrumbJsonLd, shopListJsonLd } from "@/lib/product-seo";
+import { absoluteUrl } from "@/lib/seo";
+
+const title = "Buy Kashmiri Pashmina, Saffron, Carpets & Handicrafts Online | KashmirVale";
+const description =
+  "Shop authentic Kashmiri crafts online — pure pashmina shawls, Mongra saffron from Pampore, hand-knotted silk carpets, papier-mâché and carved walnut wood. Handmade in Kashmir.";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
     meta: [
-      { title: "Kashmir Souvenir Shop — Carpets, Pashmina & Crafts | KashmirVale" },
-      {
-        name: "description",
-        content:
-          "Take home a piece of Kashmir. Shop handwoven silk carpets, pure Pashmina shawls, papier-mâché, saffron and walnut wood crafts — added straight to your trip.",
-      },
-      { property: "og:title", content: "Kashmir Souvenir Shop | KashmirVale" },
-      {
-        property: "og:description",
-        content:
-          "Authentic Kashmiri carpets, Pashmina, caps, saffron and handicrafts to remember your journey.",
-      },
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: absoluteUrl("/shop") },
+      { property: "og:image", content: absoluteUrl(products[0].image) },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+      { "script:ld+json": shopListJsonLd(products) },
+      {
+        "script:ld+json": breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Shop", path: "/shop" },
+        ]),
+      },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/shop") }],
   }),
   component: Shop,
 });
 
 function Shop() {
-  const { addItem } = useCart();
+  const [category, setCategory] = useState("All");
+  const visible = category === "All" ? products : products.filter((p) => p.category === category);
 
   return (
     <main className="overflow-x-hidden">
-      <Navbar solid />
+      <Navbar />
 
-      <section className="bg-gradient-deep pb-16 pt-32 text-white">
-        <div className="mx-auto max-w-7xl px-6">
+      <section className="bg-gradient-deep pb-14 pt-32 text-white">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <Reveal>
-            <div className="flex items-center gap-2 text-gold">
-              <ShoppingBag className="size-5" />
-              <p className="font-display text-sm font-semibold uppercase tracking-widest">
-                Souvenir Shop
-              </p>
-            </div>
-            <h1 className="mt-3 max-w-3xl text-4xl font-bold sm:text-5xl">
-              Take a piece of Kashmir home with you
+            <nav aria-label="Breadcrumb" className="text-sm text-white/70">
+              <Link to="/" className="hover:text-white">
+                Home
+              </Link>{" "}
+              <span className="mx-1.5">/</span> <span className="text-white">Shop</span>
+            </nav>
+            <p className="mt-6 inline-flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-saffron">
+              <ShoppingBag className="size-4" /> The Kashmir shop
+            </p>
+            <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-[1.05] sm:text-5xl">
+              Kashmiri pashmina, saffron &{" "}
+              <span className="font-[family-name:var(--font-italic)] font-semibold italic text-saffron">
+                handicrafts
+              </span>
             </h1>
             <p className="mt-4 max-w-2xl text-white/80">
-              Authentic, artisan-made treasures — add them to your trip and we'll
-              have them ready, beautifully packed, when you arrive.
+              Handmade by artisans in Srinagar and Pampore. Order online for delivery, or add pieces
+              to your trip and collect them beautifully packed when you arrive.
             </p>
+            <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="size-4 text-saffron" /> Sourced from Kashmiri artisans
+              </li>
+              <li className="flex items-center gap-2">
+                <MapPin className="size-4 text-saffron" /> Made in Kashmir, India
+              </li>
+              <li className="flex items-center gap-2">
+                <Gift className="size-4 text-saffron" /> Gift-ready packing
+              </li>
+            </ul>
           </Reveal>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((p, i) => (
-            <Reveal key={p.id} delay={i % 3}>
-              <motion.div
-                whileHover={{ y: -6 }}
-                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft"
-              >
-                <div className="relative aspect-square overflow-hidden bg-muted">
-                  <img
-                    src={p.image}
-                    alt={p.name}
-                    width={1024}
-                    height={1024}
-                    loading="lazy"
-                    className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute left-4 top-4 rounded-full bg-background/85 px-3 py-1 text-xs font-semibold text-foreground backdrop-blur">
-                    {p.category}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-lg font-bold">{p.name}</h3>
-                  <p className="mt-1 flex-1 text-sm text-muted-foreground">
-                    {p.tagline}
-                  </p>
-                  <div className="mt-5 flex items-center justify-between">
-                    <span className="font-display text-xl font-bold">
-                      {formatINR(p.price)}
-                    </span>
-                    <button
-                      onClick={() =>
-                        addItem({
-                          id: p.id,
-                          name: p.name,
-                          price: p.price,
-                          image: p.image,
-                        })
-                      }
-                      className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-105"
-                    >
-                      <Plus className="size-4" /> Add
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            </Reveal>
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6">
+        <div role="group" aria-label="Filter products" className="flex gap-2 overflow-x-auto pb-1">
+          {productCategories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              data-active={category === c}
+              aria-pressed={category === c}
+              onClick={() => setCategory(c)}
+              className="chip"
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((p, i) => (
+            <ProductCard key={p.id} p={p} index={i} />
           ))}
         </div>
       </section>
 
       <Footer />
+      <FloatingWhatsApp />
     </main>
   );
 }

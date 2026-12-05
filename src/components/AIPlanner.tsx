@@ -79,14 +79,17 @@ export function AIPlanner() {
     >
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
-          <div className="mb-3 flex items-center gap-2 text-brand">
+          <div className="mb-3 flex items-center gap-2 text-saffron">
             <Sparkles className="size-5" />
             <p className="font-display text-sm font-semibold uppercase tracking-widest">
               {sectionStyles.planner_subtitle}
             </p>
           </div>
           <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] sm:text-5xl">
-            <AccentText text={sectionStyles.planner_title} accentClassName="font-[family-name:var(--font-italic)] italic font-semibold text-brand" />
+            <AccentText
+              text={sectionStyles.planner_title}
+              accentClassName="font-[family-name:var(--font-italic)] italic font-semibold text-saffron"
+            />
           </h2>
         </Reveal>
 

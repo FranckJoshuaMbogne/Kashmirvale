@@ -73,25 +73,28 @@ export function Footer() {
   }[];
 
   return (
-    <footer className="bg-brand text-ink">
+    <footer className="bg-brand-deep text-white">
       <div
         className="pt-4"
         style={{
-          background: "linear-gradient(to bottom, var(--background) 55%, var(--brand) 55%)",
+          background: "linear-gradient(to bottom, var(--background) 55%, var(--brand-deep) 55%)",
         }}
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-6">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[1.75rem] bg-ink px-7 py-12 text-white sm:px-14 sm:py-16">
+            <div
+              className="relative overflow-hidden rounded-[1.75rem] px-7 py-12 text-white sm:px-14 sm:py-16"
+              style={{ background: "linear-gradient(135deg, var(--brand), oklch(0.36 0.17 300))" }}
+            >
               <div className="grid items-center gap-8 lg:grid-cols-[1.3fr_0.7fr]">
                 <div>
-                  <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-brand">
+                  <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-saffron">
                     Let's go
                   </p>
                   <h2 className="mt-3 text-3xl font-bold leading-[1.05] sm:text-5xl">
                     <AccentText
                       text={sectionStyles.footer_cta_title}
-                      accentClassName="font-[family-name:var(--font-italic)] italic font-semibold text-brand"
+                      accentClassName="font-[family-name:var(--font-italic)] italic font-semibold text-saffron"
                     />
                   </h2>
                   <p className="mt-4 max-w-xl text-white/75">{sectionStyles.footer_cta_subtitle}</p>
@@ -126,7 +129,7 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.8fr_1.3fr]">
           <div>
             <Logo />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink/80">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/75">
               Kashmir trips and Kashmiri crafts, planned by people who live here — from houseboat
               mornings to Gulmarg snow.
             </p>
@@ -139,7 +142,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex size-9 items-center justify-center rounded-full bg-ink text-brand transition-transform hover:-translate-y-0.5"
+                    className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-transform hover:bg-white/20 hover:-translate-y-0.5"
                   >
                     <Icon className="size-4" />
                   </a>
@@ -149,7 +152,9 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-link">Explore</p>
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-saffron">
+              Explore
+            </p>
             <ul className="mt-4 space-y-2.5 text-sm">
               {destinations.slice(0, 6).map((d) => (
                 <li key={d.slug}>
@@ -166,7 +171,9 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-link">Company</p>
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-saffron">
+              Company
+            </p>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <a href="/#experiences" className="hover:underline">
@@ -203,16 +210,18 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-link">Reach us</p>
+            <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-saffron">
+              Reach us
+            </p>
             <div className="mt-4 grid gap-2.5">
               {reach.map(({ icon: Icon, label, value, href }) => {
                 const inner = (
                   <>
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white">
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[0.62rem] font-bold uppercase tracking-[0.18em] text-ink/70">
+                      <span className="block text-[0.62rem] font-bold uppercase tracking-[0.18em] text-white/60">
                         {label}
                       </span>
                       <span className="block truncate text-sm font-semibold">{value}</span>
@@ -220,7 +229,7 @@ export function Footer() {
                   </>
                 );
                 const cls =
-                  "flex items-center gap-3 rounded-2xl border border-ink/10 bg-white/50 p-3";
+                  "flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3";
                 return href ? (
                   <a
                     key={label}
@@ -228,7 +237,7 @@ export function Footer() {
                     {...(href.startsWith("http")
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
-                    className={`${cls} transition-colors hover:bg-white/80`}
+                    className={`${cls} transition-colors hover:bg-white/10`}
                   >
                     {inner}
                   </a>
@@ -242,7 +251,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-ink/15 pt-6 text-sm sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-6 text-sm sm:flex-row">
           <p>© {new Date().getFullYear()} KashmirVale. All rights reserved.</p>
           <a
             href="https://franckpros.web.app/"
