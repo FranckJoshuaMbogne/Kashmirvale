@@ -8,13 +8,24 @@ import kahwa from "@/assets/shop-kahwa.jpg";
 import cushion from "@/assets/shop-cushion.jpg";
 
 export type Product = {
+  /** Also the cart id and the URL slug: /shop/<id>. Never change an existing id — it breaks Google listings. */
   id: string;
   name: string;
   tagline: string;
   price: number; // in INR
   image: string;
   category: string;
+  /** Longer description for the product page, meta description and Google Merchant feed. */
+  description: string;
+  /** Short facts shown as bullet points on the product page. */
+  details: string[];
+  material: string;
+  /** Google product taxonomy path — https://www.google.com/basepages/producttype/taxonomy.en-US.txt */
+  googleCategory: string;
+  availability: "in_stock" | "out_of_stock" | "preorder";
 };
+
+export const SHOP_BRAND = "KashmirVale";
 
 export const products: Product[] = [
   {
@@ -24,6 +35,16 @@ export const products: Product[] = [
     price: 38999,
     image: carpet,
     category: "Home",
+    description:
+      "A hand-knotted Kashmiri silk carpet, woven knot by knot by master artisans in the Kashmir valley. Traditional floral and medallion motifs, a soft silk sheen that changes with the light, and the kind of craftsmanship that turns a rug into a family heirloom.",
+    details: [
+      "Hand-knotted in Kashmir",
+      "Traditional Persian-inspired motifs",
+      "Silk pile with a natural sheen",
+    ],
+    material: "Silk",
+    googleCategory: "Home & Garden > Decor > Rugs",
+    availability: "in_stock",
   },
   {
     id: "pashmina-shawl",
@@ -32,6 +53,12 @@ export const products: Product[] = [
     price: 12999,
     image: pashmina,
     category: "Apparel",
+    description:
+      "A feather-light Kashmiri pashmina shawl finished with delicate hand sozni embroidery. Warm without bulk, soft against the skin, and easy to wear as a wrap over winter coats or evening outfits — the classic Kashmir keepsake.",
+    details: ["Pashmina (cashmere) wool", "Hand sozni needlework", "Handmade in Kashmir"],
+    material: "Pashmina wool",
+    googleCategory: "Apparel & Accessories > Clothing Accessories > Scarves & Shawls",
+    availability: "in_stock",
   },
   {
     id: "kashmiri-cap",
@@ -40,6 +67,12 @@ export const products: Product[] = [
     price: 1499,
     image: cap,
     category: "Apparel",
+    description:
+      "A traditional Kashmiri wool skullcap decorated with bright hand threadwork. A warm, colourful everyday cap and an easy gift to bring home from the valley.",
+    details: ["Wool body", "Hand embroidered", "Traditional Kashmiri design"],
+    material: "Wool",
+    googleCategory: "Apparel & Accessories > Clothing Accessories > Hats",
+    availability: "in_stock",
   },
   {
     id: "papier-mache",
@@ -48,6 +81,16 @@ export const products: Product[] = [
     price: 2799,
     image: papier,
     category: "Decor",
+    description:
+      "A set of Kashmiri papier-mâché boxes, shaped by hand and painted with gold floral patterns on a deep lapis-blue ground. Use them for jewellery, keepsakes or simply as a bright piece of Kashmiri craft on a shelf.",
+    details: [
+      "Hand-painted papier-mâché",
+      "Gold floral motifs on lapis blue",
+      "Made by Srinagar artisans",
+    ],
+    material: "Papier-mâché",
+    googleCategory: "Home & Garden > Decor > Decorative Jars",
+    availability: "in_stock",
   },
   {
     id: "saffron",
@@ -56,6 +99,16 @@ export const products: Product[] = [
     price: 1999,
     image: saffron,
     category: "Gourmet",
+    description:
+      "Kashmiri Mongra saffron threads from the fields of Pampore — deep crimson stigmas with a strong aroma and rich colour. A few threads are enough for biryani, kahwa, kheer and desserts.",
+    details: [
+      "Mongra grade saffron threads",
+      "Grown in Pampore, Kashmir",
+      "For kahwa, biryani and desserts",
+    ],
+    material: "Saffron threads",
+    googleCategory: "Food, Beverages & Tobacco > Food Items > Seasonings & Spices > Herbs & Spices",
+    availability: "in_stock",
   },
   {
     id: "kahwa-gift-set",
@@ -80,8 +133,18 @@ export const products: Product[] = [
     price: 4499,
     image: walnut,
     category: "Decor",
+    description:
+      "A bowl relief-carved by hand from Kashmiri walnut wood, with the deep grain and intricate leaf-and-flower carving the valley's woodworkers are known for. A warm decorative piece for a table or shelf.",
+    details: ["Kashmiri walnut wood", "Hand relief-carved", "Natural wood grain finish"],
+    material: "Walnut wood",
+    googleCategory: "Home & Garden > Decor > Decorative Bowls",
+    availability: "in_stock",
   },
 ];
+
+export const productCategories = ["All", ...Array.from(new Set(products.map((p) => p.category)))];
+
+export const getProduct = (id: string) => products.find((p) => p.id === id);
 
 export function formatINR(amount: number) {
   return "₹" + amount.toLocaleString("en-IN");

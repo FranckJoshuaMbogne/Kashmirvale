@@ -5,7 +5,8 @@ import { AIPlanner } from "@/components/AIPlanner";
 import { Destinations } from "@/components/Destinations";
 import { Experiences } from "@/components/Experiences";
 import { Footer } from "@/components/Footer";
-import { Hero } from "@/components/Hero";
+import { Hero, TrustBar } from "@/components/Hero";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Navbar } from "@/components/Navbar";
 import { Packages } from "@/components/Packages";
 import { Faq } from "@/components/Faq";
@@ -41,14 +42,18 @@ function Index() {
     <main className="overflow-x-hidden">
       <Navbar />
       <Hero />
+      <TrustBar />
+      {flags.packages && <Packages />}
       <Destinations />
       <Experiences />
       {flags.ai_planner && <AIPlanner />}
-      {flags.packages && <Packages />}
       {flags.reviews && <Reviews />}
       <Faq />
       {flags.enquiry_form && <QuickEnquiry />}
-      <Footer />
+      <div className="pt-8">
+        <Footer />
+      </div>
+      <FloatingWhatsApp />
       <Toaster position="top-center" richColors />
     </main>
   );
