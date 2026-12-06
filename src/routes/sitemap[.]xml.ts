@@ -1,7 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-import { defaultDestinations } from "@/lib/catalog";
+import {
+  defaultDestinations,
+  defaultExperiences,
+  experienceSlug,
+  regions,
+  resolveImage,
+} from "@/lib/catalog";
+import { policies } from "@/lib/policies";
 import { products } from "@/lib/products";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -38,10 +45,27 @@ export const Route = createFileRoute("/sitemap.xml")({
             priority: "0.8",
             images: [{ loc: absoluteUrl(p.image), title: p.name }],
           })),
+          { path: "/trips", changefreq: "weekly", priority: "0.9" },
+          ...regions.map((r) => ({
+            path: `/trips?region=${r}`,
+            changefreq: "weekly" as const,
+            priority: "0.7",
+          })),
           ...defaultDestinations.map((d) => ({
             path: `/destinations/${d.slug}`,
             changefreq: "monthly" as const,
             priority: "0.8",
+            images: [{ loc: absoluteUrl(resolveImage(d.image)), title: d.name }],
+          })),
+          ...defaultExperiences.map((x) => ({
+            path: `/experiences/${experienceSlug(x)}`,
+            changefreq: "monthly" as const,
+            priority: "0.7",
+          })),
+          ...policies.map((p) => ({
+            path: `/policies/${p.slug}`,
+            changefreq: "yearly" as const,
+            priority: "0.3",
           })),
         ];
 

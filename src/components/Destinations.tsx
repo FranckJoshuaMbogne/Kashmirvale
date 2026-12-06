@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, Check, Plus } from "lucide-react";
 
-import { destinationFilters, resolveImage, type Destination } from "@/lib/catalog";
+import { destinationFilters, regionOf, resolveImage, type Destination } from "@/lib/catalog";
 import { formatINR } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { useDestinations, useSectionStyles } from "@/lib/site-content";
@@ -13,10 +13,20 @@ export function TripCard({ d, index = 0 }: { d: Destination; index?: number }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
   const image = resolveImage(d.image);
-  const [region, ...rest] = d.tag.split("·").map((s) => s.trim());
+  const [tagHead, ...rest] = d.tag.split("·").map((s) => s.trim());
+  const label = d.location ?? (rest.length ? tagHead : d.filter);
+  const unit = d.priceUnit ?? "/ day";
 
   function add() {
-    addItem({ id: `dest-${d.slug}`, name: `${d.name} — guided excursion`, price: d.price, image });
+    addItem({
+      id: `dest-${d.slug}`,
+      name:
+        regionOf(d) === "Kashmir"
+          ? `${d.name} — guided excursion`
+          : `${d.name} trip (${d.duration})`,
+      price: d.price,
+      image,
+    });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1500);
   }
@@ -31,7 +41,7 @@ export function TripCard({ d, index = 0 }: { d: Destination; index?: number }) {
         >
           <img
             src={image}
-            alt={`${d.name}, Kashmir`}
+            alt={`${d.name}, ${d.location ?? "Kashmir"}`}
             loading="lazy"
             width={1280}
             height={960}
@@ -41,7 +51,7 @@ export function TripCard({ d, index = 0 }: { d: Destination; index?: number }) {
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
             <div className="min-w-0">
               <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">
-                {rest.length ? region : d.filter}
+                {label}
               </p>
               <h3 className="mt-0.5 truncate font-display text-xl font-bold">{d.name}</h3>
             </div>
@@ -62,21 +72,29 @@ export function TripCard({ d, index = 0 }: { d: Destination; index?: number }) {
           <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
             <div>
               <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                Starts from
+                {d.price > 0 ? "Starts from" : "Pricing"}
               </p>
               <p className="font-display text-lg font-bold">
-                {formatINR(d.price)}{" "}
-                <span className="text-xs font-medium text-muted-foreground">/ day</span>
+                {d.price > 0 ? (
+                  <>
+                    {formatINR(d.price)}{" "}
+                    <span className="text-xs font-medium text-muted-foreground">{unit}</span>
+                  </>
+                ) : (
+                  "Ask us"
+                )}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <button
-                onClick={add}
-                aria-label={`Add ${d.name} excursion to cart`}
-                className="flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted"
-              >
-                {added ? <Check className="size-4 text-link" /> : <Plus className="size-4" />}
-              </button>
+              {d.price > 0 && (
+                <button
+                  onClick={add}
+                  aria-label={`Add ${d.name} excursion to cart`}
+                  className="flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted"
+                >
+                  {added ? <Check className="size-4 text-link" /> : <Plus className="size-4" />}
+                </button>
+              )}
               <Link
                 to="/destinations/$slug"
                 params={{ slug: d.slug }}
@@ -96,10 +114,9 @@ export function Destinations() {
   const [activeFilter, setActiveFilter] = useState("All places");
   const { data: destinations } = useDestinations();
   const { data: styles } = useSectionStyles();
+  const kashmir = destinations.filter((d) => regionOf(d) === "Kashmir");
   const visible =
-    activeFilter === "All places"
-      ? destinations
-      : destinations.filter((d) => d.filter === activeFilter);
+    activeFilter === "All places" ? kashmir : kashmir.filter((d) => d.filter === activeFilter);
 
   return (
     <section

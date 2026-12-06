@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { CartDrawer } from "../components/CartDrawer";
 import { AIAssistant } from "../components/AIAssistant";
+import { LeadPopups } from "../components/LeadPopups";
 import { SiteStyleSync } from "../components/SiteStyleSync";
 
 function NotFoundComponent() {
@@ -157,6 +158,7 @@ function RootComponent() {
             <Outlet />
             <CartDrawer />
             <AIAssistant />
+            <LeadPopups />
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>

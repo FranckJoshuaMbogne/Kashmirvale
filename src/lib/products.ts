@@ -117,6 +117,12 @@ export const products: Product[] = [
     price: 2499,
     image: kahwa,
     category: "Gourmet",
+    description:
+      "A Kashmiri kahwa gift set with a brass tea caddy and traditional glasses — everything you need to brew and share the valley's saffron-and-cardamom green tea at home.",
+    details: ["Brass tea caddy", "Traditional kahwa glasses", "Gift-ready packing"],
+    material: "Brass & glass",
+    googleCategory: "Home & Garden > Kitchen & Dining > Tableware > Drinkware",
+    availability: "in_stock",
   },
   {
     id: "sozni-cushion-cover",
@@ -125,6 +131,12 @@ export const products: Product[] = [
     price: 3499,
     image: cushion,
     category: "Home",
+    description:
+      "A cushion cover hand-embroidered in Kashmiri sozni needlework, with fine floral motifs that bring the valley's craft into your living room.",
+    details: ["Hand sozni embroidery", "Floral Kashmiri motifs", "Made by Srinagar artisans"],
+    material: "Fabric with sozni embroidery",
+    googleCategory: "Home & Garden > Decor > Throw Pillows",
+    availability: "in_stock",
   },
   {
     id: "walnut-bowl",

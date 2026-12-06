@@ -121,7 +121,8 @@ export function Hero() {
 /** Four reassurance tiles under the hero, like the reference site's stats strip. */
 export function TrustBar() {
   const { data: destinations } = useDestinations();
-  const from = destinations.length ? Math.min(...destinations.map((d) => d.price)) : 0;
+  const priced = destinations.filter((d) => d.price > 0).map((d) => d.price);
+  const from = priced.length ? Math.min(...priced) : 0;
   const items = [
     { icon: Headphones, title: "Local support", sub: "Before & during your trip" },
     {
