@@ -115,7 +115,7 @@ export function CartDrawer() {
                   <Link
                     to="/checkout"
                     onClick={closeCart}
-                    className="flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[oklch(0.82_0.13_80)] to-[oklch(0.72_0.14_55)] px-6 py-3.5 font-semibold text-gold-foreground shadow-glow transition-transform hover:scale-[1.02]"
+                    className="flex w-full items-center justify-center rounded-full bg-gold px-6 py-3.5 font-semibold text-gold-foreground shadow-glow transition-transform hover:scale-[1.02]"
                   >
                     Checkout
                   </Link>

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { defaultDestinations, defaultExperiences, defaultFaq, type Contact, type Destination, type Experience, type Faq, type SectionStyles } from "@/lib/catalog";
 import { contentKeys, defaultPackages, saveConfig, useContact, useDestinations, useExperiences, useFaq, usePackages, useSectionStyles } from "@/lib/site-content";
 
-const fonts = ["Nunito Sans", "Playfair Display", "Arial", "Georgia", "system-ui"];
+const fonts = ["Cabinet Grotesk", "Manrope", "Nunito Sans", "Playfair Display", "Arial", "Georgia", "system-ui"];
 
 export function ContentControlPanel() {
   const destinationsQuery = useDestinations();
@@ -74,9 +74,9 @@ export function ContentControlPanel() {
     <div className="border-t border-border pt-6">
       <h3 className="text-lg font-semibold">Colors, gradients & type</h3>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <TextField label="Primary color (hex or oklch)" value={styles.primary_color} onChange={(v) => updateStyle("primary_color", v)} />
+        <TextField label="Primary color (hex or oklch, blank = brand navy)" value={styles.primary_color} onChange={(v) => updateStyle("primary_color", v)} />
         <TextField label="Accent color (hex or oklch)" value={styles.accent_color} onChange={(v) => updateStyle("accent_color", v)} />
-        <TextField label="Gold color (hex or oklch)" value={styles.gold_color} onChange={(v) => updateStyle("gold_color", v)} />
+        <TextField label="Highlight color (hex or oklch, blank = brand yellow)" value={styles.gold_color} onChange={(v) => updateStyle("gold_color", v)} />
         <TextField label="Gradient start" value={styles.gradient_start} onChange={(v) => updateStyle("gradient_start", v)} />
         <TextField label="Gradient end" value={styles.gradient_end} onChange={(v) => updateStyle("gradient_end", v)} />
         <label className="text-sm font-medium">Heading font<select value={styles.heading_font} onChange={(e) => updateStyle("heading_font", e.target.value)} className="mt-1 block h-10 w-full rounded-md border border-input bg-background px-3">{fonts.map((font) => <option key={font}>{font}</option>)}</select></label>

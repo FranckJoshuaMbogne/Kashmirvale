@@ -1,3 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /checkout
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /api/
+
 Sitemap: https://kashmirvale.lovable.app/sitemap.xml

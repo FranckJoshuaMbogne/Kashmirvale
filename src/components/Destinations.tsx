@@ -1,77 +1,143 @@
 import { Link } from "@tanstack/react-router";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useRef, useState, type PointerEvent } from "react";
-import { Check, Plus } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Plus } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { destinationFilters, resolveImage, type Destination } from "@/lib/catalog";
 import { formatINR } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { useDestinations, useSectionStyles } from "@/lib/site-content";
+import { SectionHeading } from "@/components/brand/SectionHeading";
 import { Reveal } from "./Reveal";
 
-function TiltCard({ d, index }: { d: Destination; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
+export function TripCard({ d, index = 0 }: { d: Destination; index?: number }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const rx = useSpring(useTransform(my, [0, 1], [6, -6]), { stiffness: 150, damping: 18 });
-  const ry = useSpring(useTransform(mx, [0, 1], [-6, 6]), { stiffness: 150, damping: 18 });
   const image = resolveImage(d.image);
+  const [region, ...rest] = d.tag.split("·").map((s) => s.trim());
 
-  function onMove(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerType === "touch") return;
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    mx.set((e.clientX - rect.left) / rect.width);
-    my.set((e.clientY - rect.top) / rect.height);
-  }
   function add() {
     addItem({ id: `dest-${d.slug}`, name: `${d.name} — guided excursion`, price: d.price, image });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1500);
   }
 
-  return <Reveal delay={index % 4} className="[perspective:1200px]">
-    <motion.article ref={ref} onPointerMove={onMove} onPointerLeave={() => { mx.set(0.5); my.set(0.5); }} style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }} className="group relative flex min-h-[25rem] flex-col justify-end overflow-hidden rounded-xl shadow-elegant">
-      <img src={image} alt={`${d.name}, Kashmir`} loading="lazy" width={1280} height={960} className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105" />
-      <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top, color-mix(in oklab, var(--foreground) var(--card-overlay-opacity), transparent), transparent 82%)" }} />
-      <div className="relative z-10 p-5 text-white">
-        <span className="mb-2 inline-flex rounded-full bg-background/20 px-3 py-1 text-xs font-medium backdrop-blur-md">{d.tag}</span>
-        <h3 className="text-2xl font-bold"><Link to="/destinations/$slug" params={{ slug: d.slug }} className="focus-visible:underline">{d.name}</Link></h3>
-        <p className="mt-2 min-h-10 text-sm text-white/85">{d.desc}</p>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-4">
-          <span className="font-display text-lg font-bold">{formatINR(d.price)} <span className="text-xs font-normal text-white/75">/ day</span></span>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="rounded-full border-white/50 bg-transparent text-white hover:bg-white/10 hover:text-white">
-              <Link to="/destinations/$slug" params={{ slug: d.slug }}>Explore</Link>
-            </Button>
-            <Button onClick={add} aria-label={`Add ${d.name} excursion to cart`} variant="secondary" size="sm" className="rounded-full bg-background text-foreground hover:bg-background/90">
-              {added ? <><Check /> Added</> : <><Plus /> Add</>}
-            </Button>
+  return (
+    <Reveal delay={index % 3}>
+      <article className="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-border bg-card shadow-soft transition-shadow duration-300 hover:shadow-elegant">
+        <Link
+          to="/destinations/$slug"
+          params={{ slug: d.slug }}
+          className="relative block aspect-[4/3] overflow-hidden"
+        >
+          <img
+            src={image}
+            alt={`${d.name}, Kashmir`}
+            loading="lazy"
+            width={1280}
+            height={960}
+            className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+            <div className="min-w-0">
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-white/80">
+                {rest.length ? region : d.filter}
+              </p>
+              <h3 className="mt-0.5 truncate font-display text-xl font-bold">{d.name}</h3>
+            </div>
+            <span className="shrink-0 rounded-full bg-black/45 px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.14em] backdrop-blur-md">
+              {d.duration}
+            </span>
+          </div>
+        </Link>
+        <div className="flex flex-1 flex-col p-5">
+          <p className="text-sm leading-relaxed text-muted-foreground">{d.desc}</p>
+          <div className="mb-5 mt-4 flex flex-wrap gap-1.5">
+            {d.highlights.slice(0, 3).map((h) => (
+              <span key={h} className="tag">
+                {h}
+              </span>
+            ))}
+          </div>
+          <div className="mt-auto flex items-end justify-between gap-3 border-t border-border pt-4">
+            <div>
+              <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                Starts from
+              </p>
+              <p className="font-display text-lg font-bold">
+                {formatINR(d.price)}{" "}
+                <span className="text-xs font-medium text-muted-foreground">/ day</span>
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={add}
+                aria-label={`Add ${d.name} excursion to cart`}
+                className="flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted"
+              >
+                {added ? <Check className="size-4 text-link" /> : <Plus className="size-4" />}
+              </button>
+              <Link
+                to="/destinations/$slug"
+                params={{ slug: d.slug }}
+                className="btn-brand px-4 py-2 text-sm"
+              >
+                Details <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
-    </motion.article>
-  </Reveal>;
+      </article>
+    </Reveal>
+  );
 }
 
 export function Destinations() {
   const [activeFilter, setActiveFilter] = useState("All places");
   const { data: destinations } = useDestinations();
   const { data: styles } = useSectionStyles();
-  const visible = activeFilter === "All places" ? destinations : destinations.filter((d) => d.filter === activeFilter);
+  const visible =
+    activeFilter === "All places"
+      ? destinations
+      : destinations.filter((d) => d.filter === activeFilter);
 
-  return <section id="destinations" className="mx-auto max-w-7xl px-6 py-24">
-    <Reveal>
-      <p className="font-display text-sm font-semibold uppercase tracking-widest text-primary">Where to wander</p>
-      <h2 className="mt-3 max-w-2xl text-4xl font-bold sm:text-5xl">{styles.destinations_title}</h2>
-      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">{styles.destinations_subtitle}</p>
-    </Reveal>
-    <div role="group" aria-label="Filter destinations" className="mt-8 flex gap-2 overflow-x-auto pb-2">
-      {destinationFilters.map((filter) => <Button key={filter} type="button" size="sm" variant={activeFilter === filter ? "default" : "outline"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)} className="shrink-0 rounded-full">{filter}</Button>)}
-    </div>
-    <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{visible.map((d, i) => <TiltCard key={d.slug} d={d} index={i} />)}</div>
-  </section>;
+  return (
+    <section
+      id="destinations"
+      className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-6 sm:py-24"
+    >
+      <Reveal>
+        <SectionHeading
+          eyebrow="Where to wander"
+          title={styles.destinations_title}
+          subtitle={styles.destinations_subtitle}
+          aside={
+            <div
+              role="group"
+              aria-label="Filter destinations"
+              className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:justify-end"
+            >
+              {destinationFilters.map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  data-active={activeFilter === filter}
+                  aria-pressed={activeFilter === filter}
+                  onClick={() => setActiveFilter(filter)}
+                  className="chip"
+                >
+                  {filter}
+                </button>
+              ))}
+            </div>
+          }
+        />
+      </Reveal>
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {visible.map((d, i) => (
+          <TripCard key={d.slug} d={d} index={i} />
+        ))}
+      </div>
+    </section>
+  );
 }
