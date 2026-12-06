@@ -17,6 +17,7 @@ import { CartProvider } from "../lib/cart";
 import { CartDrawer } from "../components/CartDrawer";
 import { AIAssistant } from "../components/AIAssistant";
 import { LeadPopups } from "../components/LeadPopups";
+import { PageViewTracker } from "../components/PageViewTracker";
 import { SiteStyleSync } from "../components/SiteStyleSync";
 
 function NotFoundComponent() {
@@ -159,6 +160,7 @@ function RootComponent() {
             <CartDrawer />
             <AIAssistant />
             <LeadPopups />
+            <PageViewTracker />
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>

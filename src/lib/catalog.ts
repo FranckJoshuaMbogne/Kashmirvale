@@ -63,6 +63,11 @@ export type Destination = {
   idealFor?: string;
   /** Day-by-day plan for multi-day trips. */
   itinerary?: { title: string; desc: string }[];
+  /** Extra photos for the trip page. */
+  gallery?: string[];
+  /** Admin: hidden = draft (not shown on the site); _deleted = removed built-in. */
+  hidden?: boolean;
+  _deleted?: boolean;
 };
 
 export const regions = ["Kashmir", "Domestic", "International", "Pilgrimage"] as const;
@@ -349,6 +354,9 @@ export type Experience = {
   location?: string;
   included?: string[];
   goodToKnow?: string;
+  /** Admin: hidden = draft; _deleted = removed built-in. */
+  hidden?: boolean;
+  _deleted?: boolean;
 };
 
 /** URL slug for /experiences/<slug>. */
@@ -610,6 +618,10 @@ export type SectionStyles = {
   hero_highlight: string;
   hero_subtitle: string;
   hero_image: string;
+  /** "image" (default) or "video". */
+  hero_media: string;
+  /** MP4/WebM file URL or a YouTube link; the hero image is used as poster & fallback. */
+  hero_video_url: string;
   hero_overlay_opacity: number; // 0–100
   hero_gradient_opacity: number;
   card_overlay_opacity: number; // 0–100
@@ -637,6 +649,7 @@ export type SectionStyles = {
   about_title: string;
   about_text: string;
   about_text_2: string;
+  show_sample_reviews: boolean;
   popup_enabled: boolean;
   popup_delay_seconds: number;
   popup_title: string;
@@ -661,6 +674,8 @@ export const defaultSectionStyles: SectionStyles = {
   hero_subtitle:
     "Houseboats on Dal Lake, snow in Gulmarg, meadows in Pahalgam — trips handcrafted by a Srinagar team, with an AI planner to sketch yours in seconds.",
   hero_image: "asset:hero",
+  hero_media: "image",
+  hero_video_url: "",
   hero_overlay_opacity: 55,
   hero_gradient_opacity: 55,
   card_overlay_opacity: 85,
@@ -694,6 +709,7 @@ export const defaultSectionStyles: SectionStyles = {
     "KashmirVale began in Srinagar with a simple frustration: rushed itineraries and packages that never showed travellers the Kashmir we grew up with. So we plan every trip the way we would for family — the right houseboat, the right driver, the right time to be at the lake.",
   about_text_2:
     "Today we plan Kashmir and beyond — Himalayan road trips, island escapes, pilgrimages and trips abroad — with the same small team and the same care.",
+  show_sample_reviews: true,
   popup_enabled: true,
   popup_delay_seconds: 5,
   exit_popup_enabled: true,

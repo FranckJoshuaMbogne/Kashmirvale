@@ -9,7 +9,8 @@ import {
   resolveImage,
 } from "@/lib/catalog";
 import { policies } from "@/lib/policies";
-import { products } from "@/lib/products";
+import { isVisible, mergeProducts } from "@/lib/products";
+import { getConfig } from "@/lib/server/db.server";
 import { absoluteUrl } from "@/lib/seo";
 
 interface SitemapEntry {
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
+        const products = mergeProducts(await getConfig("content_products")).filter(isVisible);
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
           {

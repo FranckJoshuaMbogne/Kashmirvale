@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-import { products, SHOP_BRAND } from "@/lib/products";
+import { isVisible, mergeProducts, SHOP_BRAND } from "@/lib/products";
+import { getConfig } from "@/lib/server/db.server";
 import { CURRENCY, SITE_NAME, SITE_URL, absoluteUrl, shopPolicy } from "@/lib/seo";
 
 const xmlEscape = (s: string) =>
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/merchant-feed.xml")({
   server: {
     handlers: {
       GET: async () => {
+        const products = mergeProducts(await getConfig("content_products")).filter(isVisible);
         const items = products.map((p) => {
           const fields = [
             ["g:id", p.id],

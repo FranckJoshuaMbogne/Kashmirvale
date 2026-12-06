@@ -17,17 +17,18 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { WhatsAppIcon } from "@/components/brand/SectionHeading";
 import { useCart } from "@/lib/cart";
 import { whatsappLink } from "@/lib/contact";
-import { formatINR, getProduct, products, SHOP_BRAND } from "@/lib/products";
+import { formatINR, isVisible, SHOP_BRAND } from "@/lib/products";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/product-seo";
 import { absoluteUrl, shopPolicy } from "@/lib/seo";
-import { useContact } from "@/lib/site-content";
+import { fetchProducts, useContact } from "@/lib/site-content";
 import { ProductCard } from "@/components/ProductCard";
 
 export const Route = createFileRoute("/shop_/$slug")({
-  loader: ({ params }) => {
-    const product = getProduct(params.slug);
+  loader: async ({ params }) => {
+    const all = await fetchProducts();
+    const product = all.find((p) => p.id === params.slug && isVisible(p));
     if (!product) throw notFound();
-    return { product };
+    return { product, products: all.filter(isVisible) };
   },
   head: ({ loaderData }) => {
     const p = loaderData?.product;
@@ -97,7 +98,7 @@ function ProductNotFound() {
 }
 
 function ProductPage() {
-  const { product: p } = Route.useLoaderData();
+  const { product: p, products } = Route.useLoaderData();
   const { addItem } = useCart();
   const { data: contact } = useContact();
   const [added, setAdded] = useState(false);

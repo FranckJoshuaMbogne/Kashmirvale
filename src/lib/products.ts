@@ -23,6 +23,14 @@ export type Product = {
   /** Google product taxonomy path — https://www.google.com/basepages/producttype/taxonomy.en-US.txt */
   googleCategory: string;
   availability: "in_stock" | "out_of_stock" | "preorder";
+  /** false hides the product from the shop, feed and checkout (admin "Hidden"). */
+  active?: boolean;
+  /** Extra photos for the product page gallery. */
+  gallery?: string[];
+  /** Admin: removed built-in product (kept so it doesn't come back). */
+  _deleted?: boolean;
+  /** Admin: hidden from the shop (same effect as active: false). */
+  hidden?: boolean;
 };
 
 export const SHOP_BRAND = "KashmirVale";
@@ -161,3 +169,44 @@ export const getProduct = (id: string) => products.find((p) => p.id === id);
 export function formatINR(amount: number) {
   return "₹" + amount.toLocaleString("en-IN");
 }
+
+/**
+ * Admin-managed products (site_config "content_products") merged over the built-in list by id.
+ * Built-in photos are bundled assets whose URLs change on every build, so a stale
+ * stored "/assets/…" URL falls back to the current bundled image.
+ */
+export function mergeProducts(stored: unknown): Product[] {
+  if (!Array.isArray(stored) || !stored.length) return products;
+  const defaults = new Map(products.map((p) => [p.id, p]));
+  const seen = new Set<string>();
+  const merged = (stored as Partial<Product>[])
+    .filter(
+      (p): p is Partial<Product> & { id: string } => typeof p?.id === "string" && p.id.length > 0,
+    )
+    .map((p) => {
+      seen.add(p.id);
+      const base = defaults.get(p.id);
+      const image = p.image && !/^\/(assets|src)\//.test(p.image) ? p.image : (base?.image ?? "");
+      return {
+        tagline: "",
+        description: "",
+        details: [],
+        material: "",
+        category: "Other",
+        googleCategory: "Arts & Entertainment > Hobbies & Creative Arts > Arts & Crafts",
+        availability: "in_stock" as const,
+        price: 0,
+        name: "Untitled product",
+        ...base,
+        ...p,
+        image,
+      } as Product;
+    });
+  return [...merged, ...products.filter((p) => !seen.has(p.id))];
+}
+
+/** Same list, including products an admin deleted (for the admin editor only). */
+export const mergeProductsForAdmin = mergeProducts;
+
+export const isVisible = (p: Product) =>
+  p.active !== false && !p.hidden && !p._deleted && p.price > 0;

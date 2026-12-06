@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { mergeProducts, products, type Product } from "@/lib/products";
 import {
   defaultContact,
   defaultDestinations,
@@ -21,6 +22,7 @@ export const contentKeys = {
   contact: "content_contact",
   styles: "section_styles",
   packages: "content_packages",
+  products: "content_products",
 } as const;
 
 function useConfig<T>(key: string, fallback: T, merge: (stored: unknown) => T) {
@@ -49,7 +51,7 @@ const asArray =
  * the admin has never saved (e.g. trips added in a later release) are appended,
  * and fields added later (images, itineraries…) are filled from the defaults.
  */
-const mergeByKey =
+export const mergeKeepDeleted =
   <T>(fallback: T[], key: (x: T) => string) =>
   (v: unknown): T[] => {
     if (!Array.isArray(v) || !v.length) return fallback;
@@ -61,6 +63,16 @@ const mergeByKey =
       ...fallback.filter((x) => !seen.has(key(x))),
     ];
   };
+
+type Flags = { hidden?: boolean; _deleted?: boolean };
+/** Public view: merged list without deleted items or hidden drafts. */
+export const mergeByKey =
+  <T>(fallback: T[], key: (x: T) => string) =>
+  (v: unknown): T[] =>
+    mergeKeepDeleted(
+      fallback,
+      key,
+    )(v).filter((x) => !(x as Flags)._deleted && !(x as Flags).hidden);
 
 export const useDestinations = () =>
   useConfig<Destination[]>(
@@ -155,3 +167,17 @@ export const useSocialLinks = () =>
     const stored = (v ?? {}) as Partial<SocialLinks>;
     return { ...defaultSocial, ...stored, instagram: stored.instagram || defaultSocial.instagram };
   });
+
+/** Shop products: built-ins + admin-managed ones (Admin → Shop products). */
+export const useProducts = () =>
+  useConfig<Product[]>(contentKeys.products, products, mergeProducts);
+
+/** For route loaders (runs on the server during SSR and in the browser). */
+export async function fetchProducts(): Promise<Product[]> {
+  const { data } = await supabase
+    .from("site_config")
+    .select("value")
+    .eq("key", contentKeys.products)
+    .maybeSingle();
+  return mergeProducts(data?.value ?? null);
+}
