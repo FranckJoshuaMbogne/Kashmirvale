@@ -22,7 +22,7 @@ import { TripCard } from "@/components/Destinations";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { WhatsAppIcon } from "@/components/brand/SectionHeading";
 import { useCart } from "@/lib/cart";
-import { defaultDestinations, resolveImage } from "@/lib/catalog";
+import { defaultDestinations, regionOf, resolveImage } from "@/lib/catalog";
 import { telLink, whatsappLink } from "@/lib/contact";
 import { useContact, useDestinations } from "@/lib/site-content";
 import { formatINR } from "@/lib/products";
@@ -88,15 +88,25 @@ function DestinationDetail() {
     `Hi KashmirVale! I'd like to plan a ${destination.name} trip. Can you share dates and pricing?`,
   );
   const tel = telLink(contact);
+  const region = regionOf(destination);
+  const isKashmir = region === "Kashmir";
+  const unit = destination.priceUnit ?? "/ day";
+  const hasPrice = destination.price > 0;
   const related = destinations
-    .filter((d) => d.filter === destination.filter && d.slug !== destination.slug)
+    .filter(
+      (d) =>
+        d.slug !== destination.slug &&
+        (isKashmir ? d.filter === destination.filter : regionOf(d) === region),
+    )
     .slice(0, 3);
 
   function addExcursion() {
     if (!destination) return;
     addItem({
       id: `dest-${destination.slug}`,
-      name: `${destination.name} — guided excursion`,
+      name: isKashmir
+        ? `${destination.name} — guided excursion`
+        : `${destination.name} trip (${destination.duration})`,
       price: destination.price,
       image,
     });
@@ -111,9 +121,14 @@ function DestinationDetail() {
       icon: Users,
       label: "Ideal for",
       value:
-        destination.filter === "Adventure" ? "Active travellers" : "Couples, families & groups",
+        destination.idealFor ??
+        (destination.filter === "Adventure" ? "Active travellers" : "Couples, families & groups"),
     },
-    { icon: Star, label: "Category", value: destination.filter },
+    {
+      icon: Star,
+      label: "Category",
+      value: isKashmir ? destination.filter : (destination.themes ?? [region]).join(" · "),
+    },
   ];
 
   return (
@@ -124,7 +139,7 @@ function DestinationDetail() {
       <section className="relative min-h-[30rem] overflow-hidden pt-[4.5rem] text-white sm:min-h-[34rem]">
         <img
           src={image}
-          alt={`${destination.name}, Kashmir`}
+          alt={`${destination.name}, ${destination.location ?? "Kashmir"}`}
           width={1600}
           height={1000}
           fetchPriority="high"
@@ -141,7 +156,7 @@ function DestinationDetail() {
           </Link>
           <Reveal>
             <span className="inline-flex items-center gap-2 text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-white/85">
-              <MapPin className="size-3.5 text-saffron" /> {destination.tag}
+              <MapPin className="size-3.5 text-saffron" /> {destination.location ?? destination.tag}
             </span>
             <h1 className="mt-2 text-5xl font-extrabold tracking-[-0.03em] sm:text-7xl">
               {destination.name}
@@ -196,38 +211,57 @@ function DestinationDetail() {
           </Reveal>
 
           <Reveal delay={1}>
-            <h2 className="mt-10 text-2xl font-bold">Your day, stop by stop</h2>
-            <ol className="mt-4 divide-y divide-border">
-              <li className="flex gap-5 py-4">
-                <StopNumber n={1} />
-                <div>
-                  <p className="font-semibold">Pick-up in Srinagar</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Your driver and guide meet you at your hotel or houseboat.
-                  </p>
-                </div>
-              </li>
-              {destination.highlights.map((h, i) => (
-                <li key={h} className="flex gap-5 py-4">
-                  <StopNumber n={i + 2} />
-                  <div>
-                    <p className="font-semibold">{h}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Time to explore at your own pace, with your guide on hand.
-                    </p>
-                  </div>
-                </li>
-              ))}
-              <li className="flex gap-5 py-4">
-                <StopNumber n={destination.highlights.length + 2} />
-                <div>
-                  <p className="font-semibold">Drop-off</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Back to your stay — or extend with an overnight nearby.
-                  </p>
-                </div>
-              </li>
-            </ol>
+            {destination.itinerary?.length ? (
+              <>
+                <h2 className="mt-10 text-2xl font-bold">Itinerary, day by day</h2>
+                <ol className="mt-4 divide-y divide-border">
+                  {destination.itinerary.map((day, i) => (
+                    <li key={`${day.title}-${i}`} className="flex gap-5 py-4">
+                      <StopNumber n={i + 1} label="Day" />
+                      <div>
+                        <p className="font-semibold">{day.title}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">{day.desc}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-10 text-2xl font-bold">Your day, stop by stop</h2>
+                <ol className="mt-4 divide-y divide-border">
+                  <li className="flex gap-5 py-4">
+                    <StopNumber n={1} />
+                    <div>
+                      <p className="font-semibold">Pick-up in Srinagar</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Your driver and guide meet you at your hotel or houseboat.
+                      </p>
+                    </div>
+                  </li>
+                  {destination.highlights.map((h, i) => (
+                    <li key={h} className="flex gap-5 py-4">
+                      <StopNumber n={i + 2} />
+                      <div>
+                        <p className="font-semibold">{h}</p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Time to explore at your own pace, with your guide on hand.
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                  <li className="flex gap-5 py-4">
+                    <StopNumber n={destination.highlights.length + 2} />
+                    <div>
+                      <p className="font-semibold">Drop-off</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Back to your stay — or extend with an overnight nearby.
+                      </p>
+                    </div>
+                  </li>
+                </ol>
+              </>
+            )}
           </Reveal>
 
           <Reveal delay={1}>
@@ -275,12 +309,21 @@ function DestinationDetail() {
         <aside className="h-fit lg:sticky lg:top-24">
           <div className="rounded-[1.5rem] border border-border bg-card p-6 shadow-elegant">
             <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-              Starts from
+              {hasPrice ? "Starts from" : "Pricing"}
             </p>
             <p className="mt-1 font-display text-4xl font-bold">
-              {formatINR(destination.price)}{" "}
-              <span className="text-sm font-medium text-muted-foreground">/ day</span>
+              {hasPrice ? (
+                <>
+                  {formatINR(destination.price)}{" "}
+                  <span className="text-sm font-medium text-muted-foreground">{unit}</span>
+                </>
+              ) : (
+                "Ask us"
+              )}
             </p>
+            {hasPrice && !isKashmir && (
+              <p className="mt-1 text-xs text-muted-foreground">+ 5% GST</p>
+            )}
             <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
               <CalendarDays className="size-3.5" /> Best: {destination.bestSeason}
             </p>
@@ -291,17 +334,24 @@ function DestinationDetail() {
               Add it to your trip, or message our team to confirm dates and get a custom plan.
             </p>
             <div className="mt-5 grid gap-2.5">
-              <button onClick={addExcursion} className="btn-brand w-full px-5 py-3">
-                {added ? (
-                  <>
-                    <Check className="size-4" /> Added to trip
-                  </>
-                ) : (
-                  <>
-                    <Plus className="size-4" /> Add to trip
-                  </>
-                )}
-              </button>
+              {!hasPrice && (
+                <Link to="/" hash="enquiry" className="btn-brand w-full px-5 py-3">
+                  Get a free quote
+                </Link>
+              )}
+              {hasPrice && (
+                <button onClick={addExcursion} className="btn-brand w-full px-5 py-3">
+                  {added ? (
+                    <>
+                      <Check className="size-4" /> Added to trip
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="size-4" /> Add to trip
+                    </>
+                  )}
+                </button>
+              )}
               {wa && (
                 <a
                   href={wa}
@@ -363,13 +413,21 @@ function DestinationDetail() {
               >
                 Call {contact.phone}
               </a>
-            ) : (
+            ) : hasPrice ? (
               <button
                 onClick={addExcursion}
                 className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-semibold hover:bg-white/10"
               >
                 Add to trip · {formatINR(destination.price)}
               </button>
+            ) : (
+              <Link
+                to="/"
+                hash="enquiry"
+                className="inline-flex items-center gap-2 rounded-full border border-white/40 px-6 py-3 font-semibold hover:bg-white/10"
+              >
+                Get a quote
+              </Link>
             )}
           </div>
         </div>
@@ -383,10 +441,12 @@ function DestinationDetail() {
   );
 }
 
-function StopNumber({ n }: { n: number }) {
+function StopNumber({ n, label = "Stop" }: { n: number; label?: string }) {
   return (
     <span className="flex shrink-0 flex-col items-center">
-      <span className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-link">Stop</span>
+      <span className="text-[0.55rem] font-bold uppercase tracking-[0.16em] text-link">
+        {label}
+      </span>
       <span className="mt-1 flex size-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
         {n}
       </span>

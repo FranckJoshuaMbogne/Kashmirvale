@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -11,38 +10,20 @@ import {
   Youtube,
 } from "lucide-react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { regions } from "@/lib/catalog";
+import { policies } from "@/lib/policies";
 import { telLink, whatsappLink } from "@/lib/contact";
 import { useFeatureFlags } from "@/lib/settings";
-import { useContact, useDestinations, useSectionStyles } from "@/lib/site-content";
+import { useContact, useSectionStyles, useSocialLinks } from "@/lib/site-content";
 import { AccentText, WhatsAppIcon } from "@/components/brand/SectionHeading";
 import { Logo } from "./Navbar";
 import { Reveal } from "./Reveal";
 
-type Social = { instagram: string; facebook: string; twitter: string; youtube: string };
-
 export function Footer() {
   const { data: sectionStyles } = useSectionStyles();
   const { data: contact } = useContact();
-  const { data: destinations } = useDestinations();
   const { data: flags } = useFeatureFlags();
-  const [social, setSocial] = useState<Social>({
-    instagram: "",
-    facebook: "",
-    twitter: "",
-    youtube: "",
-  });
-
-  useEffect(() => {
-    supabase
-      .from("site_config")
-      .select("value")
-      .eq("key", "social_links")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.value) setSocial(data.value as Social);
-      });
-  }, []);
+  const { data: social } = useSocialLinks();
 
   const socials = [
     { icon: Instagram, url: social.instagram, label: "Instagram" },
@@ -156,14 +137,17 @@ export function Footer() {
               Explore
             </p>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {destinations.slice(0, 6).map((d) => (
-                <li key={d.slug}>
-                  <Link
-                    to="/destinations/$slug"
-                    params={{ slug: d.slug }}
-                    className="hover:underline"
-                  >
-                    {d.name}
+              {regions.map((r) => (
+                <li key={r}>
+                  <Link to="/trips" search={{ region: r }} className="hover:underline">
+                    {r === "Kashmir" ? "Kashmir trips" : r}
+                  </Link>
+                </li>
+              ))}
+              {(["Couple", "Group", "Beaches", "Mountains"] as const).map((t) => (
+                <li key={t}>
+                  <Link to="/trips" search={{ theme: t }} className="hover:underline">
+                    {t === "Couple" ? "Couple trips" : t === "Group" ? "Group trips" : t}
                   </Link>
                 </li>
               ))}
@@ -202,10 +186,22 @@ export function Footer() {
                 </li>
               )}
               <li>
+                <a href="/#about" className="hover:underline">
+                  About us
+                </a>
+              </li>
+              <li>
                 <a href="/#faq" className="hover:underline">
                   FAQ
                 </a>
               </li>
+              {policies.map((p) => (
+                <li key={p.slug}>
+                  <Link to="/policies/$slug" params={{ slug: p.slug }} className="hover:underline">
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 

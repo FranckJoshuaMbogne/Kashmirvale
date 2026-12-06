@@ -17,11 +17,14 @@ import { Route as MerchantFeedDotxmlRouteImport } from './routes/merchant-feed[.
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TripsRouteImport } from './routes/trips'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedSuperAdminRouteImport } from './routes/_authenticated/super-admin'
 import { Route as DestinationsSlugRouteImport } from './routes/destinations.$slug'
+import { Route as ExperiencesSlugRouteImport } from './routes/experiences.$slug'
+import { Route as PoliciesSlugRouteImport } from './routes/policies.$slug'
 import { Route as ShopSlugRouteImport } from './routes/shop_.$slug'
 import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay-webhook'
 
@@ -64,6 +67,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TripsRoute = TripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -89,6 +97,16 @@ const DestinationsSlugRoute = DestinationsSlugRouteImport.update({
   path: '/destinations/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExperiencesSlugRoute = ExperiencesSlugRouteImport.update({
+  id: '/experiences/$slug',
+  path: '/experiences/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesSlugRoute = PoliciesSlugRouteImport.update({
+  id: '/policies/$slug',
+  path: '/policies/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop_/$slug',
   path: '/shop/$slug',
@@ -109,11 +127,14 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/trips': typeof TripsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
+  '/experiences/$slug': typeof ExperiencesSlugRoute
+  '/policies/$slug': typeof PoliciesSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
 }
@@ -125,11 +146,14 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/trips': typeof TripsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/chat': typeof AuthenticatedChatRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
+  '/experiences/$slug': typeof ExperiencesSlugRoute
+  '/policies/$slug': typeof PoliciesSlugRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
 }
@@ -143,11 +167,14 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/trips': typeof TripsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/super-admin': typeof AuthenticatedSuperAdminRoute
   '/destinations/$slug': typeof DestinationsSlugRoute
+  '/experiences/$slug': typeof ExperiencesSlugRoute
+  '/policies/$slug': typeof PoliciesSlugRoute
   '/shop_/$slug': typeof ShopSlugRoute
   '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
 }
@@ -161,11 +188,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/shop'
     | '/sitemap.xml'
+    | '/trips'
     | '/admin'
     | '/chat'
     | '/dashboard'
     | '/super-admin'
     | '/destinations/$slug'
+    | '/experiences/$slug'
+    | '/policies/$slug'
     | '/shop/$slug'
     | '/api/public/razorpay-webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -177,11 +207,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/shop'
     | '/sitemap.xml'
+    | '/trips'
     | '/admin'
     | '/chat'
     | '/dashboard'
     | '/super-admin'
     | '/destinations/$slug'
+    | '/experiences/$slug'
+    | '/policies/$slug'
     | '/shop/$slug'
     | '/api/public/razorpay-webhook'
   id:
@@ -194,11 +227,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/shop'
     | '/sitemap.xml'
+    | '/trips'
     | '/_authenticated/admin'
     | '/_authenticated/chat'
     | '/_authenticated/dashboard'
     | '/_authenticated/super-admin'
     | '/destinations/$slug'
+    | '/experiences/$slug'
+    | '/policies/$slug'
     | '/shop_/$slug'
     | '/api/public/razorpay-webhook'
   fileRoutesById: FileRoutesById
@@ -212,7 +248,10 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TripsRoute: typeof TripsRoute
   DestinationsSlugRoute: typeof DestinationsSlugRoute
+  ExperiencesSlugRoute: typeof ExperiencesSlugRoute
+  PoliciesSlugRoute: typeof PoliciesSlugRoute
   ShopSlugRoute: typeof ShopSlugRoute
   ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
 }
@@ -275,6 +314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trips': {
+      id: '/trips'
+      path: '/trips'
+      fullPath: '/trips'
+      preLoaderRoute: typeof TripsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -308,6 +354,20 @@ declare module '@tanstack/react-router' {
       path: '/destinations/$slug'
       fullPath: '/destinations/$slug'
       preLoaderRoute: typeof DestinationsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experiences/$slug': {
+      id: '/experiences/$slug'
+      path: '/experiences/$slug'
+      fullPath: '/experiences/$slug'
+      preLoaderRoute: typeof ExperiencesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policies/$slug': {
+      id: '/policies/$slug'
+      path: '/policies/$slug'
+      fullPath: '/policies/$slug'
+      preLoaderRoute: typeof PoliciesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop_/$slug': {
@@ -353,7 +413,10 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TripsRoute: TripsRoute,
   DestinationsSlugRoute: DestinationsSlugRoute,
+  ExperiencesSlugRoute: ExperiencesSlugRoute,
+  PoliciesSlugRoute: PoliciesSlugRoute,
   ShopSlugRoute: ShopSlugRoute,
   ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
 }

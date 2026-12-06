@@ -11,14 +11,17 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Plus } from "lucide-react";
+
+import { experienceSlug, resolveImage } from "@/lib/catalog";
 import { formatINR } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import { useExperiences, useSectionStyles } from "@/lib/site-content";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "@/components/brand/SectionHeading";
 
-const iconMap = {
+export const iconMap = {
   ship: Ship,
   snow: Snowflake,
   food: UtensilsCrossed,
@@ -75,30 +78,63 @@ export function Experiences() {
             const Icon = iconMap[item.icon as keyof typeof iconMap] ?? Sparkles;
             return (
               <Reveal key={item.id} delay={i % 4}>
-                <article className="flex h-full flex-col rounded-[1.25rem] border border-border bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-elegant">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex size-11 items-center justify-center rounded-full bg-brand-soft text-link">
-                      <Icon className="size-5" />
+                <article className="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-border bg-card shadow-soft transition-shadow duration-300 hover:shadow-elegant">
+                  <Link
+                    to="/experiences/$slug"
+                    params={{ slug: experienceSlug(item) }}
+                    className="relative block aspect-[4/3] overflow-hidden"
+                  >
+                    <img
+                      src={resolveImage(item.image)}
+                      alt={item.name}
+                      loading="lazy"
+                      className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                    <span className="absolute left-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 text-brand">
+                      <Icon className="size-4" />
+                    </span>
+                    <span className="absolute right-3 top-3 rounded-full bg-black/45 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                      {item.badge}
+                    </span>
+                  </Link>
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="text-lg font-bold leading-snug">
+                      <Link
+                        to="/experiences/$slug"
+                        params={{ slug: experienceSlug(item) }}
+                        className="hover:text-link"
+                      >
+                        {item.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 flex-1 text-sm text-muted-foreground">{item.desc}</p>
+                    <div className="mt-5 flex items-end justify-between gap-2 border-t border-border pt-4">
+                      <p className="whitespace-nowrap font-display text-lg font-bold">
+                        {formatINR(item.price)}
+                        <span className="ml-1 whitespace-nowrap text-xs font-normal text-muted-foreground">
+                          {item.unit}
+                        </span>
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() =>
+                            addItem({ id: item.id, name: item.name, price: item.price })
+                          }
+                          aria-label={`Add ${item.name} to cart`}
+                          className="flex size-9 items-center justify-center rounded-full border border-border hover:bg-muted"
+                        >
+                          <Plus className="size-4" />
+                        </button>
+                        <Link
+                          to="/experiences/$slug"
+                          params={{ slug: experienceSlug(item) }}
+                          className="btn-brand px-3.5 py-2 text-sm"
+                        >
+                          Details <ArrowRight className="size-3.5" />
+                        </Link>
+                      </div>
                     </div>
-                    <span className="tag">{item.badge}</span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-bold leading-snug">{item.name}</h3>
-                  <p className="mt-2 flex-1 text-sm text-muted-foreground">{item.desc}</p>
-                  <div className="mt-5 flex items-end justify-between gap-3 border-t border-border pt-4">
-                    <p className="font-display text-lg font-bold">
-                      {formatINR(item.price)}
-                      <span className="ml-1 text-xs font-normal text-muted-foreground">
-                        {item.unit}
-                      </span>
-                    </p>
-                    <Button
-                      onClick={() => addItem({ id: item.id, name: item.name, price: item.price })}
-                      aria-label={`Add ${item.name} to cart`}
-                      size="sm"
-                      className="btn-brand h-auto bg-brand px-4 py-2 text-white hover:bg-brand"
-                    >
-                      Add +
-                    </Button>
                   </div>
                 </article>
               </Reveal>

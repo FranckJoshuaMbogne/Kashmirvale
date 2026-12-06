@@ -279,3 +279,13 @@
   font-weight: 500;
   color: var(--muted-foreground);
 }
+
+/* Infinite horizontal scroll (Instagram strip, reviews). Duplicate the children once. */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@utility animate-marquee {
+  animation: marquee var(--marquee-duration, 50s) linear infinite;
+  &:hover { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}

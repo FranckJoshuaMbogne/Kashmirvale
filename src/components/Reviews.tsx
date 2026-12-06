@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useSectionStyles } from "@/lib/site-content";
+import { sampleReviews } from "@/lib/catalog";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "@/components/brand/SectionHeading";
 
@@ -28,13 +29,28 @@ export function Reviews() {
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
 
+  /** Real approved reviews; sample reviews fill in (clearly labelled) until there are at least 3 real ones. */
+  const cards = [
+    ...reviews.map((r) => ({
+      key: r.id,
+      author_name: r.author_name,
+      destination: r.destination,
+      rating: r.rating,
+      comment: r.comment,
+      sample: false,
+    })),
+    ...(reviews.length >= 3
+      ? []
+      : sampleReviews.map((r, i) => ({ key: `sample-${i}`, ...r, sample: true }))),
+  ];
+
   async function load() {
     const { data, error } = await supabase
       .from("reviews")
       .select("id,author_name,destination,rating,comment,created_at")
       .eq("approved", true)
       .order("created_at", { ascending: false })
-      .limit(8);
+      .limit(12);
     if (error) return;
     setReviews((data ?? []) as Review[]);
   }
@@ -54,15 +70,13 @@ export function Reviews() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase
-      .from("reviews")
-      .insert({
-        user_id: user.id,
-        author_name: author,
-        destination: destination.trim().slice(0, 80) || null,
-        rating,
-        comment: comment.trim(),
-      } as never);
+    const { error } = await supabase.from("reviews").insert({
+      user_id: user.id,
+      author_name: author,
+      destination: destination.trim().slice(0, 80) || null,
+      rating,
+      comment: comment.trim(),
+    } as never);
     setBusy(false);
     if (error) {
       toast.error("Your review could not be submitted.");
@@ -78,38 +92,55 @@ export function Reviews() {
         <Reveal>
           <SectionHeading eyebrow="From our travellers" title={styles.reviews_title} />
         </Reveal>
-        {reviews.length ? (
-          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {reviews.map((r) => (
+      </div>
+      {cards.length > 0 && (
+        <div className="mt-10 overflow-hidden">
+          <div
+            className="flex w-max animate-marquee gap-5 px-2"
+            style={{ ["--marquee-duration" as string]: `${Math.max(30, cards.length * 8)}s` }}
+          >
+            {[...cards, ...cards].map((r, i) => (
               <article
-                key={r.id}
-                className="rounded-[1.25rem] border border-border bg-card p-6 shadow-soft"
+                key={`${r.key}-${i}`}
+                aria-hidden={i >= cards.length}
+                className="flex w-[19rem] shrink-0 flex-col rounded-[1.25rem] border border-border bg-card p-6 shadow-soft sm:w-[24rem]"
               >
-                <div className="flex gap-1" aria-label={`${r.rating} out of 5 stars`}>
-                  {Array.from({ length: 5 }, (_, i) => (
+                <div className="flex items-start justify-between gap-3">
+                  <Quote className="size-7 fill-brand/15 text-brand" />
+                  {r.sample && (
+                    <span className="rounded-full border border-border px-2.5 py-0.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                      Sample review
+                    </span>
+                  )}
+                </div>
+                <div className="mt-3 flex gap-1" aria-label={`${r.rating} out of 5 stars`}>
+                  {Array.from({ length: 5 }, (_, j) => (
                     <Star
-                      key={i}
-                      className={`size-4 ${i < r.rating ? "fill-[oklch(0.82_0.17_85)] text-[oklch(0.82_0.17_85)]" : "text-muted-foreground/40"}`}
+                      key={j}
+                      className={`size-4 ${j < r.rating ? "fill-[oklch(0.82_0.17_85)] text-[oklch(0.82_0.17_85)]" : "text-muted-foreground/40"}`}
                     />
                   ))}
                 </div>
-                <blockquote className="mt-3 text-base leading-relaxed text-foreground">
+                <blockquote className="mt-3 flex-1 text-[0.95rem] leading-relaxed text-foreground">
                   “{r.comment}”
                 </blockquote>
-                <p className="mt-4 text-sm font-semibold">
-                  {r.author_name}
-                  {r.destination ? (
-                    <span className="font-normal text-muted-foreground"> · {r.destination}</span>
-                  ) : null}
-                </p>
+                <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
+                  <span className="flex size-10 items-center justify-center rounded-full bg-brand font-bold text-white">
+                    {r.author_name.charAt(0).toUpperCase()}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold">{r.author_name}</span>
+                    {r.destination ? (
+                      <span className="block text-xs text-muted-foreground">{r.destination}</span>
+                    ) : null}
+                  </span>
+                </div>
               </article>
             ))}
           </div>
-        ) : (
-          <p className="mt-8 text-sm text-muted-foreground">
-            New traveller stories will appear here soon.
-          </p>
-        )}
+        </div>
+      )}
+      <div className="mx-auto max-w-7xl px-5 sm:px-6">
         <div className="mt-12 max-w-xl rounded-[1.25rem] border border-border bg-card p-6">
           <h3 className="text-xl font-bold">Share your experience</h3>
           {user ? (
