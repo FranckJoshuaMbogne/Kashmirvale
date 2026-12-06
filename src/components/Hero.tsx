@@ -1,6 +1,6 @@
 import { ArrowRight, CreditCard, Headphones, MapPin, Play, Sparkles, Wallet } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import heroImg from "@/assets/hero-kashmir.jpg";
 import { resolveImage } from "@/lib/catalog";
@@ -34,13 +34,10 @@ export function Hero() {
       className="relative flex min-h-[100svh] items-end overflow-hidden pt-[4.5rem]"
     >
       <motion.div style={{ y }} className="absolute inset-0">
-        <img
-          src={resolveImage(content.hero_image) || heroImg}
-          alt="Shikara boats drifting across a misty Dal Lake at sunrise in Kashmir"
-          width={1920}
-          height={1280}
-          fetchPriority="high"
-          className="size-full object-cover"
+        <HeroMedia
+          image={resolveImage(content.hero_image) || heroImg}
+          media={content.hero_media}
+          video={content.hero_video_url}
         />
         <div
           className="absolute inset-0"
@@ -149,5 +146,58 @@ export function TrustBar() {
         ))}
       </div>
     </section>
+  );
+}
+
+function youTubeId(url: string) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  return m?.[1] ?? null;
+}
+
+/** Hero background: photo, or a muted looping video (file or YouTube) with the photo as poster. */
+function HeroMedia({ image, media, video }: { image: string; media: string; video: string }) {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+  const img = (
+    <img
+      src={image}
+      alt="Shikara boats drifting across a misty Dal Lake at sunrise in Kashmir"
+      width={1920}
+      height={1280}
+      fetchPriority="high"
+      className="size-full object-cover"
+    />
+  );
+  if (media !== "video" || !video || reduced) return img;
+  const yt = youTubeId(video);
+  if (yt) {
+    return (
+      <div className="relative size-full overflow-hidden">
+        {img}
+        <iframe
+          title="Background video"
+          src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&controls=0&showinfo=0&modestbranding=1&playsinline=1&rel=0`}
+          allow="autoplay; encrypted-media"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      </div>
+    );
+  }
+  return (
+    <video
+      src={video}
+      poster={image}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+      className="size-full object-cover"
+    />
   );
 }

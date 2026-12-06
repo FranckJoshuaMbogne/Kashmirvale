@@ -7,7 +7,8 @@ import { Navbar } from "@/components/Navbar";
 import { Reveal } from "@/components/Reveal";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { ProductCard } from "@/components/ProductCard";
-import { productCategories, products } from "@/lib/products";
+import { isVisible, products } from "@/lib/products";
+import { useProducts } from "@/lib/site-content";
 import { breadcrumbJsonLd, shopListJsonLd } from "@/lib/product-seo";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -43,7 +44,10 @@ export const Route = createFileRoute("/shop")({
 
 function Shop() {
   const [category, setCategory] = useState("All");
-  const visible = category === "All" ? products : products.filter((p) => p.category === category);
+  const { data: all } = useProducts();
+  const shown = all.filter(isVisible);
+  const productCategories = ["All", ...Array.from(new Set(shown.map((p) => p.category)))];
+  const visible = category === "All" ? shown : shown.filter((p) => p.category === category);
 
   return (
     <main className="overflow-x-hidden">

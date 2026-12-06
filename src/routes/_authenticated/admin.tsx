@@ -1,111 +1,170 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   BarChart3,
+  BookOpen,
+  Compass,
   CreditCard,
   ExternalLink,
+  Home,
+  Inbox,
   KeyRound,
-  LayoutTemplate,
+  LayoutDashboard,
   LogOut,
-  Mail,
-  Megaphone,
+  Map,
+  Menu,
   MessagesSquare,
-  Palette,
+  Moon,
+  Percent,
   Plane,
-  ShieldCheck,
+  Settings,
   ShoppingBag,
+  Sparkles,
+  Star,
   Store,
+  Sun,
   ToggleRight,
   Users,
+  UserCog,
+  X,
 } from "lucide-react";
 import { Toaster } from "sonner";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { formatINR } from "@/lib/products";
-import { saveConfig } from "@/lib/site-content";
+import { useTheme } from "@/lib/theme";
 import { Chat } from "@/components/Chat";
 import { EntityManager } from "@/components/admin/EntityManager";
-import { ContentControlPanel } from "@/components/admin/ContentControlPanel";
-import { EnquiryReviewModeration } from "@/components/admin/EnquiryReviewModeration";
-import { SiteSectionsEditor, ThemeEditor } from "@/components/admin/SiteSectionsEditor";
 import { OrdersPanel } from "@/components/admin/OrdersPanel";
 import { TripsPanel } from "@/components/admin/TripsPanel";
 import { PaymentsPanel } from "@/components/admin/PaymentsPanel";
 import { ApiKeysPanel } from "@/components/admin/ApiKeysPanel";
 import { FeaturesPanel } from "@/components/admin/FeaturesPanel";
 import { UsersPanel } from "@/components/admin/UsersPanel";
-import { Panel, SaveButton, StatusBadge, TextField } from "@/components/admin/ui";
+import { AnalyticsPage, CustomersPage, DashboardOverview } from "@/components/admin/Analytics";
+import {
+  DestinationsManager,
+  ExperiencesManager,
+  ProductsManager,
+} from "@/components/admin/CatalogManagers";
+import {
+  ContactSocialEditor,
+  HomepageEditor,
+  PackagesFaqEditor,
+  ReviewsManager,
+} from "@/components/admin/ContentEditors";
+import { EnquiriesPage } from "@/components/admin/EnquiriesPage";
+import { PageHeader } from "@/components/admin/kit";
 
-const tabs = [
-  { id: "overview", label: "Overview", icon: BarChart3, group: "Business", superOnly: false },
-  { id: "orders", label: "Orders", icon: ShoppingBag, group: "Business", superOnly: false },
-  { id: "trips", label: "AI trip requests", icon: Plane, group: "Business", superOnly: false },
-  {
-    id: "enquiries",
-    label: "Enquiries & reviews",
-    icon: Mail,
-    group: "Business",
-    superOnly: false,
-  },
-  {
-    id: "messages",
-    label: "Customer messages",
-    icon: MessagesSquare,
-    group: "Business",
-    superOnly: false,
-  },
-  {
-    id: "content",
-    label: "Destinations, packages & FAQ",
-    icon: LayoutTemplate,
-    group: "Website",
-    superOnly: false,
-  },
-  { id: "shop", label: "Shop products", icon: Store, group: "Website", superOnly: false },
-  {
-    id: "marketing",
-    label: "Promotions & discounts",
-    icon: Megaphone,
-    group: "Website",
-    superOnly: false,
-  },
-  { id: "design", label: "Design & sections", icon: Palette, group: "Website", superOnly: false },
-  { id: "users", label: "Users & roles", icon: Users, group: "Settings", superOnly: false },
-  { id: "payments", label: "Payments", icon: CreditCard, group: "Settings", superOnly: true },
-  {
-    id: "integrations",
-    label: "API keys & AI",
-    icon: KeyRound,
-    group: "Settings",
-    superOnly: true,
-  },
-  { id: "features", label: "Features", icon: ToggleRight, group: "Settings", superOnly: true },
-] as const;
+type Nav = {
+  id: string;
+  label: string;
+  icon: typeof Home;
+  superOnly?: boolean;
+  badge?: "enquiries" | "reviews" | "chats";
+};
 
-type TabId = (typeof tabs)[number]["id"];
-const tabIds = tabs.map((t) => t.id) as [TabId, ...TabId[]];
+const groups: { title: string; items: Nav[] }[] = [
+  {
+    title: "Overview",
+    items: [
+      { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+      { id: "analytics", label: "Analytics", icon: BarChart3 },
+    ],
+  },
+  {
+    title: "Sales",
+    items: [
+      { id: "enquiries", label: "Enquiries & leads", icon: Inbox, badge: "enquiries" },
+      { id: "orders", label: "Orders", icon: ShoppingBag },
+      { id: "customers", label: "Customers", icon: Users },
+      { id: "trips", label: "AI trip requests", icon: Plane },
+      { id: "messages", label: "Messages", icon: MessagesSquare, badge: "chats" },
+    ],
+  },
+  {
+    title: "Catalogue",
+    items: [
+      { id: "destinations", label: "Destinations & trips", icon: Map },
+      { id: "experiences", label: "Experiences", icon: Sparkles },
+      { id: "packages", label: "Packages & FAQ", icon: BookOpen },
+      { id: "products", label: "Shop products", icon: Store },
+    ],
+  },
+  {
+    title: "Website",
+    items: [
+      { id: "homepage", label: "Homepage & banner", icon: Home },
+      { id: "reviews", label: "Reviews", icon: Star, badge: "reviews" },
+      { id: "discounts", label: "Discount codes", icon: Percent },
+    ],
+  },
+  {
+    title: "Settings",
+    items: [
+      { id: "settings", label: "General", icon: Settings },
+      { id: "users", label: "Team & roles", icon: UserCog },
+      { id: "payments", label: "Payments", icon: CreditCard, superOnly: true },
+      { id: "integrations", label: "API keys & AI", icon: KeyRound, superOnly: true },
+      { id: "features", label: "Features", icon: ToggleRight, superOnly: true },
+    ],
+  },
+];
+
+const all = groups.flatMap((g) => g.items);
+/** Old tab names (bookmarks, links in emails) keep working. */
+const legacy: Record<string, string> = {
+  content: "destinations",
+  shop: "products",
+  marketing: "discounts",
+  design: "homepage",
+};
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  validateSearch: z.object({ tab: z.enum(tabIds).optional() }),
+  validateSearch: z.object({ tab: z.string().optional() }),
   head: () => ({
     meta: [{ title: "Admin — KashmirVale" }, { name: "robots", content: "noindex" }],
   }),
   component: AdminPortal,
 });
 
+function useBadges(enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: ["admin", "badges"],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const [e, r, c] = await Promise.all([
+        supabase
+          .from("enquiries" as never)
+          .select("id", { count: "exact", head: true })
+          .eq("status" as never, "new" as never),
+        supabase.from("reviews").select("id", { count: "exact", head: true }).eq("approved", false),
+        supabase
+          .from("chat_threads")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "open"),
+      ]);
+      return { enquiries: e.count ?? 0, reviews: r.count ?? 0, chats: c.count ?? 0 };
+    },
+  });
+}
+
 function AdminPortal() {
   const { isAdmin, isSuperAdmin, loading, signOut, user } = useAuth();
+  const { theme, toggle } = useTheme();
   const navigate = useNavigate();
-  const { tab = "overview" } = Route.useSearch();
+  const { tab: rawTab = "overview" } = Route.useSearch();
+  const tab = legacy[rawTab] ?? rawTab;
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const badges = useBadges(isAdmin);
 
   useEffect(() => {
     if (!loading && !isAdmin) navigate({ to: "/dashboard" });
   }, [isAdmin, loading, navigate]);
-
-  const current = tabs.find((t) => t.id === tab) ?? tabs[0];
-  const allowed = !current.superOnly || isSuperAdmin;
+  useEffect(() => setMobileOpen(false), [tab]);
 
   if (loading || !isAdmin) {
     return (
@@ -115,135 +174,220 @@ function AdminPortal() {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-muted/30 lg:grid lg:grid-cols-[17rem_1fr]">
-      <Toaster position="top-center" richColors />
-      <aside className="border-b border-border bg-card lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r">
-        <div className="flex items-center gap-2 px-5 py-5">
-          <ShieldCheck className="size-6 text-gold" />
-          <div>
-            <p className="font-display font-bold leading-tight">KashmirVale admin</p>
-            <p className="text-xs text-muted-foreground">
-              {isSuperAdmin ? "Super admin" : "Admin"} · {user?.email}
-            </p>
-          </div>
-        </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:block lg:space-y-4 lg:overflow-visible">
-          {(["Business", "Website", "Settings"] as const).map((g) => (
-            <div key={g} className="flex gap-1 lg:block lg:space-y-1">
-              <p className="hidden px-3 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:block">
-                {g}
-              </p>
-              {tabs
-                .filter((t) => t.group === g && (!t.superOnly || isSuperAdmin))
-                .map((t) => (
-                  <Link
-                    key={t.id}
-                    to="/admin"
-                    search={{ tab: t.id }}
-                    className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${tab === t.id ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"}`}
-                  >
-                    <t.icon className="size-4" /> {t.label}
-                  </Link>
-                ))}
-            </div>
-          ))}
-        </nav>
-        <div className="hidden space-y-1 border-t border-border p-3 lg:block">
-          <Link
-            to="/"
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted"
-          >
-            <ExternalLink className="size-4" /> View website
-          </Link>
-          <button
-            onClick={async () => {
-              await signOut();
-              navigate({ to: "/" });
-            }}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted"
-          >
-            <LogOut className="size-4" /> Sign out
-          </button>
-        </div>
-      </aside>
+  const current = all.find((t) => t.id === tab) ?? all[0];
+  const allowed = !current.superOnly || isSuperAdmin;
+  const name = String(user?.user_metadata?.full_name ?? user?.email?.split("@")[0] ?? "");
+  const initials = name.slice(0, 2).toUpperCase() || "AD";
 
-      <main className="min-w-0 px-4 py-8 lg:px-10">
-        <h1 className="mb-6 font-display text-3xl font-bold text-foreground">{current.label}</h1>
-        {!allowed ? (
-          <Panel
-            title="Super admin only"
-            description="Ask a super admin for access to this section."
-          >
-            <span />
-          </Panel>
-        ) : (
-          <TabContent tab={tab} />
-        )}
-      </main>
+  const sidebar = (
+    <div className="flex h-full flex-col bg-brand-deep text-white">
+      <div className="flex items-center gap-3 px-5 py-5">
+        <span className="flex size-10 items-center justify-center rounded-full border-2 border-saffron bg-white font-display font-extrabold text-brand">
+          KV
+        </span>
+        <div className="leading-tight">
+          <p className="font-display font-bold">KashmirVale</p>
+          <p className="text-[0.65rem] uppercase tracking-[0.18em] text-white/60">Admin</p>
+        </div>
+      </div>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+        {groups.map((g) => {
+          const items = g.items.filter((t) => !t.superOnly || isSuperAdmin);
+          if (!items.length) return null;
+          return (
+            <div key={g.title}>
+              <p className="px-3 pb-1.5 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-white/45">
+                {g.title}
+              </p>
+              <ul className="space-y-0.5">
+                {items.map((t) => {
+                  const count = t.badge ? (badges.data?.[t.badge] ?? 0) : 0;
+                  const active = t.id === current.id;
+                  return (
+                    <li key={t.id}>
+                      <Link
+                        to="/admin"
+                        search={{ tab: t.id }}
+                        className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${active ? "bg-white text-brand-deep" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
+                      >
+                        <t.icon className="size-4" />
+                        <span className="flex-1">{t.label}</span>
+                        {count > 0 && (
+                          <span
+                            className={`rounded-full px-1.5 text-[0.65rem] font-bold ${active ? "bg-brand text-white" : "bg-saffron text-ink"}`}
+                          >
+                            {count}
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+      </nav>
+      <div className="space-y-1 border-t border-white/10 p-3">
+        <Link
+          to="/"
+          target="_blank"
+          className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+        >
+          <Compass className="size-4" /> View website <ExternalLink className="ml-auto size-3.5" />
+        </Link>
+        <button
+          onClick={async () => {
+            await signOut();
+            navigate({ to: "/" });
+          }}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/80 hover:bg-white/10"
+        >
+          <LogOut className="size-4" /> Sign out
+        </button>
+      </div>
     </div>
+  );
+
+  return (
+    <>
+      <Toaster position="top-center" richColors />
+      <div className="min-h-screen bg-muted/40 lg:grid lg:grid-cols-[16.5rem_1fr]">
+        <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">{sidebar}</aside>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <button
+              aria-label="Close menu"
+              className="absolute inset-0 bg-black/50"
+              onClick={() => setMobileOpen(false)}
+            />
+            <aside className="absolute inset-y-0 left-0 w-72">{sidebar}</aside>
+          </div>
+        )}
+
+        <div className="min-w-0">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur lg:px-8">
+            <button
+              className="rounded-lg p-2 hover:bg-muted lg:hidden"
+              aria-label="Open menu"
+              onClick={() => setMobileOpen(true)}
+            >
+              {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+            <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+              Admin <span className="mx-1">/</span>{" "}
+              <span className="font-semibold text-foreground">{current.label}</span>
+            </nav>
+            <div className="ml-auto flex items-center gap-1">
+              <Link
+                to="/admin"
+                search={{ tab: "enquiries" }}
+                className="relative rounded-full p-2 hover:bg-muted"
+                aria-label="New enquiries"
+              >
+                <Inbox className="size-5" />
+                {(badges.data?.enquiries ?? 0) > 0 && (
+                  <span className="absolute right-1 top-1 size-2 rounded-full bg-saffron" />
+                )}
+              </Link>
+              <button
+                onClick={toggle}
+                aria-label="Toggle theme"
+                className="rounded-full p-2 hover:bg-muted"
+              >
+                {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
+              </button>
+              <div className="ml-2 flex items-center gap-2">
+                <span className="flex size-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
+                  {initials}
+                </span>
+                <span className="hidden text-left leading-tight sm:block">
+                  <span className="block text-sm font-semibold">{name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {isSuperAdmin ? "Super admin" : "Admin"}
+                  </span>
+                </span>
+              </div>
+            </div>
+          </header>
+
+          <main className="mx-auto max-w-7xl px-4 py-8 lg:px-8">
+            {allowed ? (
+              <Page tab={current.id} userName={name} />
+            ) : (
+              <PageHeader
+                title="Super admin only"
+                description="Ask a super admin for access to this section."
+              />
+            )}
+          </main>
+        </div>
+      </div>
+    </>
   );
 }
 
-function TabContent({ tab }: { tab: TabId }): ReactNode {
+function Page({ tab, userName }: { tab: string; userName: string }): ReactNode {
   switch (tab) {
     case "overview":
-      return <Overview />;
-    case "orders":
-      return <OrdersPanel />;
-    case "trips":
-      return <TripsPanel />;
+      return <DashboardOverview userName={userName.split(" ")[0]} />;
+    case "analytics":
+      return <AnalyticsPage />;
     case "enquiries":
-      return <EnquiryReviewModeration />;
+      return <EnquiriesPage />;
+    case "orders":
+      return (
+        <>
+          <PageHeader title="Orders" description="Payments, statuses and refunds." />
+          <OrdersPanel />
+        </>
+      );
+    case "customers":
+      return <CustomersPage />;
+    case "trips":
+      return (
+        <>
+          <PageHeader
+            title="AI trip requests"
+            description="Itineraries generated by the AI planner."
+          />
+          <TripsPanel />
+        </>
+      );
     case "messages":
       return (
-        <Panel
-          title="Customer messages"
-          description="Conversations started by signed-in customers."
-        >
-          <Chat mode="admin" />
-        </Panel>
+        <>
+          <PageHeader
+            title="Messages"
+            description="Conversations started by signed-in customers."
+          />
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <Chat mode="admin" />
+          </div>
+        </>
       );
-    case "content":
+    case "destinations":
+      return <DestinationsManager />;
+    case "experiences":
+      return <ExperiencesManager />;
+    case "packages":
+      return <PackagesFaqEditor />;
+    case "products":
+      return <ProductsManager />;
+    case "homepage":
+      return <HomepageEditor />;
+    case "reviews":
+      return <ReviewsManager />;
+    case "discounts":
       return (
-        <div className="grid gap-6">
-          <ContentControlPanel />
-          <SocialLinksPanel />
-        </div>
-      );
-    case "shop":
-      return (
-        <EntityManager
-          table="shop_items"
-          title="Shop products"
-          fields={[
-            { key: "name", label: "Name" },
-            { key: "tagline", label: "Tagline" },
-            { key: "price", label: "Price (₹)", type: "number" },
-            { key: "image_url", label: "Image URL" },
-            { key: "category", label: "Category" },
-            { key: "active", label: "Active", type: "boolean" },
-          ]}
-        />
-      );
-    case "marketing":
-      return (
-        <div className="grid gap-6">
-          <EntityManager
-            table="promotions"
-            title="Promotions"
-            fields={[
-              { key: "title", label: "Title" },
-              { key: "description", label: "Description" },
-              { key: "image_url", label: "Image URL" },
-              { key: "badge", label: "Badge" },
-              { key: "sort_order", label: "Order", type: "number" },
-              { key: "active", label: "Active", type: "boolean" },
-            ]}
+        <>
+          <PageHeader
+            title="Discount codes"
+            description="Codes customers enter at checkout. They are checked on the server."
           />
           <EntityManager
             table="discount_codes"
-            title="Discount codes (checked by the server at checkout)"
+            title="Discount codes"
             fields={[
               { key: "code", label: "Code" },
               { key: "description", label: "Description" },
@@ -253,161 +397,50 @@ function TabContent({ tab }: { tab: TabId }): ReactNode {
               { key: "active", label: "Active", type: "boolean" },
             ]}
           />
-        </div>
+        </>
       );
-    case "design":
+    case "settings":
       return (
-        <div className="grid gap-6">
-          <ThemeEditor />
-          <SiteSectionsEditor />
-        </div>
+        <>
+          <PageHeader
+            title="General settings"
+            description="Contact details and social links used across the website."
+          />
+          <ContactSocialEditor />
+        </>
       );
     case "users":
-      return <UsersPanel />;
+      return (
+        <>
+          <PageHeader title="Team & roles" description="Who can access the admin portal." />
+          <UsersPanel />
+        </>
+      );
     case "payments":
-      return <PaymentsPanel />;
+      return (
+        <>
+          <PageHeader title="Payments" description="UPI, cards and PayPal." />
+          <PaymentsPanel />
+        </>
+      );
     case "integrations":
-      return <ApiKeysPanel />;
-    case "features":
-      return <FeaturesPanel />;
-  }
-}
-
-function Overview() {
-  const [s, setS] = useState({ users: 0, revenue: 0, paid: 0, pending: 0, trips: 0, enquiries: 0 });
-  const [recent, setRecent] = useState<
-    {
-      id: string;
-      status: string;
-      total: number;
-      contact_name: string | null;
-      contact_email: string | null;
-      created_at: string;
-    }[]
-  >([]);
-
-  useEffect(() => {
-    (async () => {
-      const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
-      const [u, o, t, e, r] = await Promise.all([
-        supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase.from("orders").select("status,total").gte("created_at", since),
-        supabase
-          .from("trip_requests")
-          .select("id", { count: "exact", head: true })
-          .gte("created_at", since),
-        supabase
-          .from("enquiries" as never)
-          .select("id", { count: "exact", head: true })
-          .eq("status" as never, "new" as never),
-        supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(8),
-      ]);
-      const orders = (o.data ?? []) as { status: string; total: number }[];
-      const paidStates = ["paid", "confirmed", "fulfilled"];
-      setS({
-        users: u.count ?? 0,
-        revenue: orders
-          .filter((x) => paidStates.includes(x.status))
-          .reduce((n, x) => n + x.total, 0),
-        paid: orders.filter((x) => paidStates.includes(x.status)).length,
-        pending: orders.filter((x) => x.status === "pending").length,
-        trips: t.count ?? 0,
-        enquiries: e.count ?? 0,
-      });
-      setRecent((r.data ?? []) as unknown as typeof recent);
-    })();
-  }, []);
-
-  return (
-    <div className="grid gap-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
-        <Stat label="Revenue (30 days)" value={formatINR(s.revenue)} />
-        <Stat label="Paid orders (30d)" value={s.paid} />
-        <Stat label="Unpaid checkouts (30d)" value={s.pending} />
-        <Stat label="AI itineraries (30d)" value={s.trips} />
-        <Stat label="New enquiries" value={s.enquiries} />
-        <Stat label="Registered users" value={s.users} />
-      </div>
-      <Panel
-        title="Latest orders"
-        actions={
-          <Link
-            to="/admin"
-            search={{ tab: "orders" }}
-            className="text-sm font-semibold text-primary"
-          >
-            All orders →
-          </Link>
-        }
-      >
-        {recent.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No orders yet.</p>
-        ) : (
-          <ul className="divide-y divide-border text-sm">
-            {recent.map((o) => (
-              <li key={o.id} className="flex items-center justify-between py-2">
-                <span>
-                  {o.contact_name ?? o.contact_email ?? "—"}{" "}
-                  <span className="text-muted-foreground">
-                    · {new Date(o.created_at).toLocaleDateString("en-IN")}
-                  </span>
-                </span>
-                <span className="flex items-center gap-3">
-                  <span className="font-semibold">{formatINR(o.total)}</span>
-                  <StatusBadge status={o.status} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-foreground">{value}</p>
-    </div>
-  );
-}
-
-function SocialLinksPanel() {
-  const [social, setSocial] = useState({ instagram: "", facebook: "", twitter: "", youtube: "" });
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    supabase
-      .from("site_config")
-      .select("value")
-      .eq("key", "social_links")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.value) setSocial((s) => ({ ...s, ...(data.value as object) }));
-      });
-  }, []);
-  async function save() {
-    setBusy(true);
-    try {
-      await saveConfig("social_links", social);
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <Panel title="Social media links" actions={<SaveButton onClick={save} busy={busy} />}>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {(Object.keys(social) as (keyof typeof social)[]).map((k) => (
-          <TextField
-            key={k}
-            label={k[0].toUpperCase() + k.slice(1)}
-            value={social[k]}
-            placeholder="https://"
-            onChange={(v) => setSocial({ ...social, [k]: v })}
+      return (
+        <>
+          <PageHeader
+            title="API keys & AI"
+            description="Keys are stored securely and never shown in full."
           />
-        ))}
-      </div>
-    </Panel>
-  );
+          <ApiKeysPanel />
+        </>
+      );
+    case "features":
+      return (
+        <>
+          <PageHeader title="Features" description="Turn website sections and tools on or off." />
+          <FeaturesPanel />
+        </>
+      );
+    default:
+      return <DashboardOverview userName={userName} />;
+  }
 }
