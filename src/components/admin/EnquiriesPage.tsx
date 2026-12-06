@@ -28,7 +28,10 @@ const statuses = [
 const sourceOf = (m: string | null) => m?.match(/^\[([^\]]+)\]/)?.[1] ?? "Quote form";
 const cleanMessage = (m: string | null) => m?.replace(/^\[[^\]]+\]\s*/, "") ?? "";
 
-export function EnquiriesPage() {
+export const TICKET_TAG = "AI chat ticket";
+
+/** `tickets` shows only conversations the AI assistant handed over to the team. */
+export function EnquiriesPage({ tickets = false }: { tickets?: boolean }) {
   const qc = useQueryClient();
   const [filter, setFilter] = useState("all");
   const q = useQuery({
@@ -43,8 +46,9 @@ export function EnquiriesPage() {
       return (data ?? []) as unknown as Enquiry[];
     },
   });
-  const list = (q.data ?? []).filter((e) => filter === "all" || e.status === filter);
-  const count = (s: string) => (q.data ?? []).filter((e) => e.status === s).length;
+  const scoped = (q.data ?? []).filter((e) => (sourceOf(e.message) === TICKET_TAG) === tickets);
+  const list = scoped.filter((e) => filter === "all" || e.status === filter);
+  const count = (s: string) => scoped.filter((e) => e.status === s).length;
 
   async function setStatus(id: string, status: string) {
     const { error } = await supabase
@@ -69,8 +73,12 @@ export function EnquiriesPage() {
   return (
     <>
       <PageHeader
-        title="Enquiries & leads"
-        description="Quote requests from the website form and both popups. Move each one along as you reply."
+        title={tickets ? "Chat tickets" : "Enquiries & leads"}
+        description={
+          tickets
+            ? "Conversations the AI assistant handed to the team — the traveller is waiting for a person. The full chat is included."
+            : "Quote requests from the website form and both popups. Move each one along as you reply."
+        }
       />
       <div className="mb-4 flex flex-wrap gap-1.5">
         <button
@@ -78,7 +86,7 @@ export function EnquiriesPage() {
           onClick={() => setFilter("all")}
           className="chip text-xs"
         >
-          All ({q.data?.length ?? 0})
+          All ({scoped.length})
         </button>
         {statuses.map((s) => (
           <button
@@ -126,7 +134,11 @@ export function EnquiriesPage() {
                   </div>
                 </dl>
                 {cleanMessage(e.message) && (
-                  <p className="mt-3 rounded-xl bg-muted p-3 text-sm">{cleanMessage(e.message)}</p>
+                  <p
+                    className={`mt-3 whitespace-pre-line rounded-xl bg-muted p-3 text-sm ${tickets ? "max-h-56 overflow-y-auto" : ""}`}
+                  >
+                    {cleanMessage(e.message)}
+                  </p>
                 )}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <a

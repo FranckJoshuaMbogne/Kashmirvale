@@ -1,10 +1,23 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useLocation } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { Loader2, MessageCircleHeart, Plus, Send, Sparkles, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Headset,
+  Loader2,
+  MessageCircleHeart,
+  Plus,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { askAssistant, type AssistantReply } from "@/lib/assistant.functions";
+import { askAssistant, createChatTicket, type AssistantReply } from "@/lib/assistant.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { whatsappLink } from "@/lib/contact";
+import { useContact } from "@/lib/site-content";
 import { useCart } from "@/lib/cart";
 import { formatINR } from "@/lib/products";
 import { useAiSettings, useFeatureFlags } from "@/lib/settings";
@@ -13,13 +26,11 @@ type Msg = {
   role: "user" | "assistant";
   text: string;
   extra?: Pick<AssistantReply, "suggestions" | "quickReplies">;
+  /** Shown when the assistant hands the conversation to the team. */
+  handoff?: { summary: string };
 };
 
-const starters = [
-  "Best time to visit Gulmarg?",
-  "Plan a 5-day family trip",
-  "Is the Pashmina authentic?",
-];
+const starters = ["Best time to visit Gulmarg?", "Plan a 5-day family trip", "Talk to a person"];
 
 export function AIAssistant() {
   const { data: flags } = useFeatureFlags();
@@ -64,16 +75,18 @@ export function AIAssistant() {
           role: "assistant",
           text: res.reply,
           extra: { suggestions: res.suggestions, quickReplies: res.quickReplies },
+          ...(res.handoff ? { handoff: { summary: res.handoffSummary } } : {}),
         },
       ]);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       const friendly = msg.includes("DAILY_LIMIT")
-        ? "You've reached today's chat limit. Sign in for more, or send us an enquiry and our team will reply."
-        : msg.includes("AI_NOT_CONFIGURED") || msg.includes("offline")
-          ? "I'm not available right now — please use the enquiry form and our team will help you."
-          : "Sorry, something went wrong. Please try again in a moment.";
-      setMessages((m) => [...m, { role: "assistant", text: friendly }]);
+        ? "You've reached today's chat limit — let me connect you with a member of our team instead."
+        : "I can't answer that right now — let me connect you with a member of our team. They'll get back to you shortly.";
+      setMessages((m) => [
+        ...m,
+        { role: "assistant", text: friendly, handoff: { summary: t.slice(0, 200) } },
+      ]);
     } finally {
       setBusy(false);
     }
@@ -101,14 +114,14 @@ export function AIAssistant() {
             role="dialog"
             aria-label="KashmirVale travel assistant"
           >
-            <div className="flex items-center gap-3 border-b border-border bg-primary px-5 py-4 text-primary-foreground">
-              <Sparkles className="size-5 text-gold" />
+            <div className="flex items-center gap-3 border-b border-border bg-brand-deep px-5 py-4 text-white">
+              <Sparkles className="size-5 text-saffron" />
               <div>
                 <p className="font-display font-bold leading-tight">
                   {ai.assistant_name} · Travel assistant
                 </p>
                 <p className="text-xs opacity-80">
-                  Kashmir trips, seasons & crafts — powered by Google Gemini
+                  AI assistant · a real person can take over anytime
                 </p>
               </div>
             </div>
@@ -164,6 +177,13 @@ export function AIAssistant() {
                       ))}
                     </div>
                   ) : null}
+                  {m.handoff ? (
+                    <HandoffCard
+                      summary={m.handoff.summary}
+                      transcript={messages.slice(0, i + 1)}
+                      page={location.pathname}
+                    />
+                  ) : null}
                 </div>
               ))}
 
@@ -216,5 +236,133 @@ export function AIAssistant() {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+/** Collects name + WhatsApp number and raises a ticket for the team (Admin → Chat tickets). */
+function HandoffCard({
+  summary,
+  transcript,
+  page,
+}: {
+  summary: string;
+  transcript: Msg[];
+  page: string;
+}) {
+  const { user } = useAuth();
+  const { data: contact } = useContact();
+  const create = useServerFn(createChatTicket);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [ticket, setTicket] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    setName((n) => n || String(user.user_metadata?.full_name ?? ""));
+    void supabase
+      .from("profiles")
+      .select("full_name,phone")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.full_name) setName((n) => n || data.full_name!);
+        if (data?.phone) setPhone((p) => p || data.phone!);
+      });
+  }, [user]);
+
+  const wa = whatsappLink(
+    contact,
+    `Hi KashmirVale! ${summary || "I need help with a trip."}${ticket ? ` (ticket ${ticket})` : ""}`,
+  );
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    const digits = phone.replace(/[^\d+]/g, "");
+    if (!name.trim() || digits.replace(/\D/g, "").length < 10) {
+      setError("Please add your name and a WhatsApp number.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await create({
+        data: {
+          name: name.trim(),
+          phone: digits.startsWith("+") ? digits : `+91${digits.slice(-10)}`,
+          email: user?.email ?? "",
+          summary,
+          transcript: transcript
+            .slice(-12)
+            .map((m) => ({ role: m.role, text: m.text.slice(0, 1500) })),
+          page,
+        },
+      });
+      setTicket(res.ticket);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (ticket) {
+    return (
+      <div className="mt-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-foreground">
+        <p className="flex items-center gap-1.5 font-semibold">
+          <CheckCircle2 className="size-4 text-emerald-600" /> Request #{ticket} sent to our team
+        </p>
+        <p className="mt-1 text-muted-foreground">
+          Someone will contact you on WhatsApp shortly. You can keep chatting with me meanwhile.
+        </p>
+        {wa && (
+          <a
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-whatsapp mt-2 px-3 py-1.5 text-xs"
+          >
+            Message us now on WhatsApp
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      className="mt-2 space-y-2 rounded-2xl border border-brand/30 bg-brand-soft p-3"
+    >
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+        <Headset className="size-4 text-brand" /> Connect me with the team
+      </p>
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        maxLength={100}
+        placeholder="Your name"
+        aria-label="Your name"
+        className="w-full rounded-full border border-input bg-background px-3 py-1.5 text-xs text-foreground"
+      />
+      <input
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+        maxLength={20}
+        inputMode="tel"
+        placeholder="WhatsApp number (+91…)"
+        aria-label="WhatsApp number"
+        className="w-full rounded-full border border-input bg-background px-3 py-1.5 text-xs text-foreground"
+      />
+      {error && <p className="text-xs text-destructive">{error}</p>}
+      <button
+        type="submit"
+        disabled={busy}
+        className="btn-brand w-full px-3 py-1.5 text-xs disabled:opacity-60"
+      >
+        {busy ? "Sending…" : "Send to the team"}
+      </button>
+    </form>
   );
 }
