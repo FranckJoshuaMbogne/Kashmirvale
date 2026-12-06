@@ -21,6 +21,7 @@ import { policies } from "@/lib/policies";
 import { telLink, whatsappLink } from "@/lib/contact";
 import { useContact, useDestinations, useExperiences } from "@/lib/site-content";
 import { WhatsAppIcon } from "@/components/brand/SectionHeading";
+import logoEmblem from "@/assets/logo-emblem.png";
 
 type MenuKey = "Kashmir" | "Domestic" | "International" | "Pilgrimage" | "more" | null;
 const regionMenus: Exclude<MenuKey, "more" | null>[] = [
@@ -33,9 +34,13 @@ const regionMenus: Exclude<MenuKey, "more" | null>[] = [
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link to="/" className={`flex items-center gap-2.5 ${className}`} aria-label="KashmirVale home">
-      <span className="flex size-11 items-center justify-center rounded-full border-2 border-saffron bg-white font-display text-lg font-extrabold text-brand shadow-sm">
-        KV
-      </span>
+      <img
+        src={logoEmblem}
+        alt=""
+        width={44}
+        height={44}
+        className="size-11 shrink-0 object-contain drop-shadow-sm"
+      />
       <span className="leading-tight">
         <span className="block font-display text-[1.05rem] font-bold text-white">
           Kashmir<span className="text-saffron">Vale</span>
@@ -170,8 +175,13 @@ export function Navbar(_props: { solid?: boolean } = {}) {
 
         <div className="flex items-center gap-1 sm:gap-2">
           {tel && (
-            <a href={tel} className="btn-ghost-pill hidden px-4 py-2 text-sm xl:inline-flex">
-              <Phone className="size-4" /> {contact.phone}
+            <a
+              href={tel}
+              aria-label={`Call us on ${contact.phone}`}
+              title={`Call ${contact.phone}`}
+              className={`${iconBtn} hidden sm:inline-flex`}
+            >
+              <Phone className="size-5" />
             </a>
           )}
           <button onClick={toggle} aria-label="Toggle theme" className={iconBtn}>
@@ -197,14 +207,14 @@ export function Navbar(_props: { solid?: boolean } = {}) {
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-whatsapp hidden px-5 py-2.5 text-sm md:inline-flex"
+              className="btn-whatsapp hidden shrink-0 whitespace-nowrap px-5 py-2.5 text-sm md:inline-flex"
             >
               <WhatsAppIcon /> Plan My Trip
             </a>
           ) : (
             <button
               onClick={planTrip}
-              className="btn-whatsapp hidden px-5 py-2.5 text-sm md:inline-flex"
+              className="btn-whatsapp hidden shrink-0 whitespace-nowrap px-5 py-2.5 text-sm md:inline-flex"
             >
               <WhatsAppIcon /> Plan My Trip
             </button>

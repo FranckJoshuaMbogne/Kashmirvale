@@ -8,6 +8,7 @@ import {
   CreditCard,
   ExternalLink,
   Home,
+  Headset,
   Inbox,
   KeyRound,
   LayoutDashboard,
@@ -30,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { Toaster } from "sonner";
+import logoEmblem from "@/assets/logo-emblem.png";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -63,7 +65,7 @@ type Nav = {
   label: string;
   icon: typeof Home;
   superOnly?: boolean;
-  badge?: "enquiries" | "reviews" | "chats";
+  badge?: "enquiries" | "reviews" | "chats" | "tickets";
 };
 
 const groups: { title: string; items: Nav[] }[] = [
@@ -77,6 +79,7 @@ const groups: { title: string; items: Nav[] }[] = [
   {
     title: "Sales",
     items: [
+      { id: "tickets", label: "Chat tickets", icon: Headset, badge: "tickets" },
       { id: "enquiries", label: "Enquiries & leads", icon: Inbox, badge: "enquiries" },
       { id: "orders", label: "Orders", icon: ShoppingBag },
       { id: "customers", label: "Customers", icon: Users },
@@ -136,7 +139,7 @@ function useBadges(enabled: boolean) {
     queryKey: ["admin", "badges"],
     refetchInterval: 60_000,
     queryFn: async () => {
-      const [e, r, c] = await Promise.all([
+      const [e, r, c, t] = await Promise.all([
         supabase
           .from("enquiries" as never)
           .select("id", { count: "exact", head: true })
@@ -146,8 +149,18 @@ function useBadges(enabled: boolean) {
           .from("chat_threads")
           .select("id", { count: "exact", head: true })
           .eq("status", "open"),
+        supabase
+          .from("enquiries" as never)
+          .select("id", { count: "exact", head: true })
+          .eq("status" as never, "new" as never)
+          .like("message" as never, "[AI chat ticket]%"),
       ]);
-      return { enquiries: e.count ?? 0, reviews: r.count ?? 0, chats: c.count ?? 0 };
+      return {
+        enquiries: Math.max(0, (e.count ?? 0) - (t.count ?? 0)),
+        reviews: r.count ?? 0,
+        chats: c.count ?? 0,
+        tickets: t.count ?? 0,
+      };
     },
   });
 }
@@ -182,9 +195,7 @@ function AdminPortal() {
   const sidebar = (
     <div className="flex h-full flex-col bg-brand-deep text-white">
       <div className="flex items-center gap-3 px-5 py-5">
-        <span className="flex size-10 items-center justify-center rounded-full border-2 border-saffron bg-white font-display font-extrabold text-brand">
-          KV
-        </span>
+        <img src={logoEmblem} alt="" width={40} height={40} className="size-10 object-contain" />
         <div className="leading-tight">
           <p className="font-display font-bold">KashmirVale</p>
           <p className="text-[0.65rem] uppercase tracking-[0.18em] text-white/60">Admin</p>
@@ -335,6 +346,8 @@ function Page({ tab, userName }: { tab: string; userName: string }): ReactNode {
       return <AnalyticsPage />;
     case "enquiries":
       return <EnquiriesPage />;
+    case "tickets":
+      return <EnquiriesPage tickets />;
     case "orders":
       return (
         <>
